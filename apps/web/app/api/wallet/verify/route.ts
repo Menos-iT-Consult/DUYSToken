@@ -8,9 +8,9 @@ export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
     const input = walletVerifySchema.parse(await readJson(request));
-    let walletAddress: string;
+    let walletAddress: `0x${string}`;
     try {
-      walletAddress = getAddress(input.walletAddress);
+      walletAddress = getAddress(input.walletAddress) as `0x${string}`;
     } catch {
       throw new ApiError(400, "Wallet address is invalid", "invalid_wallet_address");
     }
