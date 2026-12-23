@@ -21,8 +21,41 @@ export async function POST(request: Request) {
       "maintenance_mode",
       (value): value is boolean => typeof value === "boolean"
     );
+    const baseRate = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "base_mining_rate_per_hour",
+      (value): value is number => isFiniteNumber(value) && value >= 0
+    );
+    const halvingMultiplier = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "halving_multiplier",
+      (value): value is number => isFiniteNumber(value) && value > 0
+    );
+    const manualEpoch = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "manual_halving_epoch_override",
+      (value): value is number | null => value === null ||
+        (isFiniteNumber(value) && Number.isInteger(value) && value >= 0)
+    );
+    const adInitial = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "ad_boost_initial_tokens",
+      (value): value is number => isFiniteNumber(value) && value >= 0
+    );
+    const adFollowHalving = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "ad_boost_follow_halving",
+      (value): value is boolean => typeof value === "boolean"
+    );
     if (maintenanceMode) throw new ApiError(503, "Mining is temporarily unavailable", "maintenance_mode");
-    const configValue = { ...config, halving_threshold_tokens: threshold };
+    const configValue = {
+      halving_threshold_tokens: threshold,
+      halving_multiplier: halvingMultiplier,
+      manual_halving_epoch_override: manualEpoch,
+      base_mining_rate_per_hour: baseRate,
+      ad_boost_initial_tokens: adInitial,
+      ad_boost_follow_halving: adFollowHalving
+    };
 
     const result = await prisma.$transaction(async (tx) => {
       await lockRewardLedger(tx);

@@ -24,6 +24,16 @@ export async function POST(request: Request) {
       isFiniteNumber(value) && Number.isInteger(value) && value >= 0);
     const threshold = requiredConfigValue(values, "halving_threshold_tokens", (value): value is number =>
       isFiniteNumber(value) && value > 0);
+    const baseRate = requiredConfigValue(values, "base_mining_rate_per_hour", (value): value is number =>
+      isFiniteNumber(value) && value >= 0);
+    const halvingMultiplier = requiredConfigValue(values, "halving_multiplier", (value): value is number =>
+      isFiniteNumber(value) && value > 0);
+    const manualEpoch = requiredConfigValue(values, "manual_halving_epoch_override", (value): value is number | null =>
+      value === null || (isFiniteNumber(value) && Number.isInteger(value) && value >= 0));
+    const adInitial = requiredConfigValue(values, "ad_boost_initial_tokens", (value): value is number =>
+      isFiniteNumber(value) && value >= 0);
+    const adFollowHalving = requiredConfigValue(values, "ad_boost_follow_halving", (value): value is boolean =>
+      typeof value === "boolean");
     if (maintenanceMode) throw new ApiError(503, "Rewarded ads are temporarily unavailable", "maintenance_mode");
     if (!enabled) throw new ApiError(503, "Rewarded ads are currently disabled", "ads_disabled");
 
@@ -62,8 +72,12 @@ export async function POST(request: Request) {
         SELECT COALESCE(SUM("totalMined"), 0)::text AS total FROM "User"
       `;
       const rates = getEffectiveRates(totals[0]?.total ?? "0", {
-        ...config,
-        halving_threshold_tokens: threshold
+        halving_threshold_tokens: threshold,
+        halving_multiplier: halvingMultiplier,
+        manual_halving_epoch_override: manualEpoch,
+        base_mining_rate_per_hour: baseRate,
+        ad_boost_initial_tokens: adInitial,
+        ad_boost_follow_halving: adFollowHalving
       });
       const amount = decimalString(rates.adBoostTokens);
       const verification = await tx.adVerification.create({

@@ -1,5 +1,15 @@
 import type { SystemConfig } from "./config";
 
+export type EffectiveRateConfig = Pick<
+  SystemConfig,
+  | "halving_threshold_tokens"
+  | "halving_multiplier"
+  | "manual_halving_epoch_override"
+  | "base_mining_rate_per_hour"
+  | "ad_boost_initial_tokens"
+  | "ad_boost_follow_halving"
+>;
+
 export function calculateCurrentEpoch(
   globalTotalMined: number | string,
   halvingThresholdTokens: number | string,
@@ -21,7 +31,7 @@ export function calculateCurrentEpoch(
 
 export function getEffectiveRates(
   globalTotalMined: number | string,
-  config: SystemConfig
+  config: EffectiveRateConfig
 ) {
   const epoch = calculateCurrentEpoch(
     globalTotalMined,
