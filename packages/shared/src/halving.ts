@@ -1,4 +1,4 @@
-import type { SystemConfig } from "./config.js";
+import type { SystemConfig } from "./config";
 
 export function calculateCurrentEpoch(
   globalTotalMined: number | string,
