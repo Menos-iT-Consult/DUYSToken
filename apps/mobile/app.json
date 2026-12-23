@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "DUYS Cloud Rewards",
+    "slug": "duys-cloud-rewards",
+    "scheme": "duys",
+    "plugins": ["expo-router"],
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.duys.cloudrewards"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+import { prisma } from "@/lib/prisma";
+import { jsonError, requiredConfigValue, isFiniteNumber } from "@/lib/api";
+import { getSystemConfig } from "@/lib/system-config";
+
+export async function GET() {
+  try {
+    const config = await getSystemConfig();
+    const values = config as unknown as Record<string, unknown>;
+    const limit = requiredConfigValue(values, "leaderboard_top_n", (value): value is number =>
+      isFiniteNumber(value) && Number.isInteger(value) && value > 0);
+    const metric = requiredConfigValue(values, "country_ranking_metric", (value): value is string =>
+      value === "TOTAL_MINED" || value === "AVERAGE_PER_USER");
+
+    const [users, countryRows] = await Promise.all([
+      prisma.user.findMany({
+        where: { isBanned: false },
+        orderBy: [{ totalMined: "desc" }, { id: "asc" }],
+        take: limit,
+        select: { id: true, displayName: true, countryCode: true, totalMined: true, verifiedBalance: true }
+      }),
+      prisma.user.groupBy({
+        by: ["countryCode"],
+        where: { isBanned: false, countryCode: { not: null } },
+        _sum: { totalMined: true },
+        _avg: { totalMined: true },
+        _count: { _all: true }
+      })
+    ]);
+
+    const countries = countryRows
+      .sort((left, right) => {
+        const leftValue = metric === "TOTAL_MINED" ? left._sum.totalMined : left._avg.totalMined;
+        const rightValue = metric === "TOTAL_MINED" ? right._sum.totalMined : right._avg.totalMined;
+        const comparison = rightValue?.comparedTo(leftValue ?? 0) ?? (leftValue ? -1 : 0);
+        return comparison || (left.countryCode ?? "").localeCompare(right.countryCode ?? "");
+      })
+      .slice(0, limit)
+      .map((row, index) => ({
+        rank: index + 1,
+        countryCode: row.countryCode,
+        totalMined: row._sum.totalMined,
+        averageMinedPerUser: row._avg.totalMined,
+        userCount: row._count._all
+      }));
+
+    return Response.json({
+      individuals: users.map((entry, index) => ({
+        rank: index + 1,
+        id: entry.id,
+        displayName: entry.displayName ?? "Anonymous",
+        countryCode: entry.countryCode,
+        totalMined: entry.totalMined,
+        verifiedBalance: entry.verifiedBalance
+      })),
+      countries,
+      countryRankingMetric: metric
+    });
+  } catch (error) {
+    return jsonError(error);
+  }
+}

@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { calculateCurrentEpoch, getEffectiveRates } from "../src/halving.js";
+import type { SystemConfig } from "../src/config.js";
+
+const config: SystemConfig = {
+  session_duration_hours: 24,
+  base_mining_rate_per_hour: 1,
+  halving_threshold_tokens: 100000000,
+  halving_multiplier: 0.5,
+  manual_halving_epoch_override: null,
+  ad_boost_initial_tokens: 0.5,
+  ad_boost_follow_halving: true,
+  max_rewarded_ads_per_session: 10,
+  ad_cooldown_seconds: 60,
+  ads_enabled: true,
+  referrer_bonus_rate: 0.1,
+  referee_signup_bonus: 5,
+  max_referral_boost_multiplier: 2,
+  referral_visibility_default: "PUBLIC_HANDLE",
+  leaderboard_top_n: 100,
+  leaderboard_refresh_interval_minutes: 15,
+  country_ranking_metric: "TOTAL_MINED",
+  country_lock_policy: "LOCK_AFTER_ONBOARDING",
+  tge_claim_enabled: false,
+  require_kyc_for_claim: true,
+  require_wallet_for_claim: true,
+  min_claim_amount_duys: 10,
+  maintenance_mode: false
+};
+
+test("calculates global halving epochs", () => {
+  assert.equal(calculateCurrentEpoch(0, 100000000), 0);
+  assert.equal(calculateCurrentEpoch(100000000, 100000000), 1);
+  assert.equal(calculateCurrentEpoch("250000000", "100000000"), 2);
+});
+
+test("manual epoch override takes precedence", () => {
+  assert.equal(calculateCurrentEpoch(250000000, 100000000, 4), 4);
+});
+
+test("applies halving to mining and rewarded ad rates", () => {
+  const stageOne = getEffectiveRates(0, config);
+  assert.equal(stageOne.epoch, 0);
+  assert.equal(stageOne.miningRatePerHour, 1);
+  assert.equal(stageOne.adBoostTokens, 0.5);
+
+  const stageTwo = getEffectiveRates(100000000, config);
+  assert.equal(stageTwo.epoch, 1);
+  assert.equal(stageTwo.miningRatePerHour, 0.5);
+  assert.equal(stageTwo.adBoostTokens, 0.25);
+});

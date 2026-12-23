@@ -1,0 +1,90 @@
+import { getEffectiveRates } from "@duys/shared";
+import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth";
+import { ApiError, jsonError, readJson, requiredConfigValue, isFiniteNumber } from "@/lib/api";
+import { miningIdempotencySchema } from "@duys/shared";
+import { getSystemConfig } from "@/lib/system-config";
+import { decimalString, lockRewardLedger, lockUser } from "@/lib/transactions";
+
+export async function POST(request: Request) {
+  try {
+    const user = await requireUser(request);
+    const { idempotencyKey } = miningIdempotencySchema.parse(await readJson(request));
+    const config = await getSystemConfig();
+    const threshold = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "halving_threshold_tokens",
+      (value): value is number => isFiniteNumber(value) && value > 0
+    );
+    const maintenanceMode = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "maintenance_mode",
+      (value): value is boolean => typeof value === "boolean"
+    );
+    if (maintenanceMode) throw new ApiError(503, "Mining is temporarily unavailable", "maintenance_mode");
+    const configValue = { ...config, halving_threshold_tokens: threshold };
+
+    const result = await prisma.$transaction(async (tx) => {
+      await lockRewardLedger(tx);
+      await lockUser(tx, user.id);
+      const replayKey = `mining-claim:${user.id}:${idempotencyKey}`;
+      const replay = await tx.miningLog.findUnique({ where: { idempotencyKey: replayKey } });
+      if (replay) {
+        if (replay.userId !== user.id) throw new ApiError(409, "Idempotency key is unavailable", "idempotency_conflict");
+        return { amount: replay.amount, replay: true };
+      }
+      const current = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
+      const sessionId = current.miningSessionId;
+      if (!sessionId) {
+        throw new ApiError(409, "No active mining session is available to claim", "no_active_session");
+      }
+
+      const key = replayKey;
+      if (!current.sessionStartedAt || !current.sessionEndsAt || current.sessionEndsAt > new Date()) {
+        throw new ApiError(409, "Mining session has not ended", "session_not_ended");
+      }
+      const durationHours =
+        (current.sessionEndsAt.getTime() - current.sessionStartedAt.getTime()) / (60 * 60 * 1000);
+      if (!Number.isFinite(durationHours) || durationHours <= 0) {
+        throw new ApiError(409, "Mining session duration is invalid", "invalid_session");
+      }
+
+      const totals = await tx.$queryRaw<Array<{ total: string }>>`
+        SELECT COALESCE(SUM("totalMined"), 0)::text AS total FROM "User"
+      `;
+      const rates = getEffectiveRates(totals[0]?.total ?? "0", configValue);
+      const amount = rates.miningRatePerHour * durationHours;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new ApiError(503, "Mining reward is unavailable", "reward_unavailable");
+      }
+      const value = decimalString(amount);
+      const log = await tx.miningLog.create({
+        data: {
+          userId: user.id,
+          type: "SESSION_CLAIM",
+          amount: value,
+          epochSnapshot: rates.epoch,
+          rateSnapshot: decimalString(rates.miningRatePerHour),
+          idempotencyKey: key
+        }
+      });
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          unverifiedBalance: { increment: value },
+          totalMined: { increment: value },
+          isMining: false,
+          miningSessionId: null,
+          sessionStartedAt: null,
+          sessionEndsAt: null,
+          adsWatchedInSession: 0
+        }
+      });
+      return { amount: log.amount, replay: false };
+    }, { isolationLevel: "Serializable" });
+
+    return Response.json({ amount: result.amount, replay: result.replay });
+  } catch (error) {
+    return jsonError(error);
+  }
+}

@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ANALYST
+  OPS_MODERATOR
+  SUPER_ADMIN
+}
+
+enum KycStatus {
+  NOT_STARTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReferralVisibility {
+  SHOW_MINED
+  ANONYMOUS
+}
+
+enum MiningLogType {
+  SESSION_CLAIM
+  AD_BOOST
+  REFERRAL_BONUS
+  ADMIN_ADJUSTMENT
+  CLAWBACK
+}
+
+enum ClaimStatus {
+  SIGNED
+  SUBMITTED
+  CONFIRMED
+  FAILED
+}
+
+model User {
+  id                   String              @id @default(uuid()) @db.Uuid
+  email                String              @unique
+  passwordHash         String?
+  oauthProvider        String?
+  oauthSubject         String?
+  displayName          String?
+  referralCode         String              @unique
+  referredById         String?             @db.Uuid
+  referredBy           User?               @relation("UserReferrals", fields: [referredById], references: [id])
+  referees             User[]              @relation("UserReferrals")
+  countryCode          String?             @db.Char(2)
+  countryLockedAt      DateTime?
+  walletAddress        String?             @unique @db.VarChar(42)
+  walletVerifiedAt     DateTime?
+  kycStatus            KycStatus           @default(NOT_STARTED)
+  referralVisibility   ReferralVisibility  @default(SHOW_MINED)
+  unverifiedBalance    Decimal             @default(0) @db.Decimal(28, 8)
+  verifiedBalance      Decimal             @default(0) @db.Decimal(28, 8)
+  totalMined           Decimal             @default(0) @db.Decimal(28, 8)
+  isMining             Boolean             @default(false)
+  miningSessionId     String?             @unique @db.Uuid
+  miningStartIdempotencyKey String?
+  sessionStartedAt     DateTime?
+  sessionEndsAt        DateTime?
+  adsWatchedInSession  Int                 @default(0)
+  role                 UserRole            @default(USER)
+  isBanned             Boolean             @default(false)
+  createdAt            DateTime            @default(now())
+
+  miningLogs           MiningLog[]
+  adVerifications      AdVerification[]
+  kycSubmissions       KycSubmission[]     @relation("KycUser")
+  reviewedKyc          KycSubmission[]     @relation("KycReviewer")
+  claims               ClaimTransaction[]
+  walletChallenges    WalletChallenge[]
+  adminAuditLogs       AdminAuditLog[]     @relation("AuditAdmin")
+
+  @@index([countryCode, isBanned, totalMined(sort: Desc)])
+  @@index([referredById])
+  @@index([kycStatus])
+}
+
+model MiningLog {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @db.Uuid
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type            MiningLogType
+  amount          Decimal       @db.Decimal(28, 8)
+  epochSnapshot   Int
+  rateSnapshot    Decimal       @db.Decimal(28, 8)
+  idempotencyKey  String        @unique
+  createdAt       DateTime      @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([type, createdAt(sort: Desc)])
+}
+
+model AdVerification {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId       String   @db.Uuid
+  provider        String
+  providerTxId     String   @unique
+  rewardAmount    Decimal  @db.Decimal(28, 8)
+  verifiedAt      DateTime @default(now())
+
+  @@index([userId, verifiedAt(sort: Desc)])
+  @@index([sessionId])
+}
+
+model KycSubmission {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation("KycUser", fields: [userId], references: [id], onDelete: Cascade)
+  providerRef String
+  status      KycStatus
+  reviewerId  String?   @db.Uuid
+  reviewer    User?     @relation("KycReviewer", fields: [reviewerId], references: [id])
+  notes       String?
+  submittedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+
+  @@index([userId, submittedAt(sort: Desc)])
+  @@index([status, submittedAt(sort: Desc)])
+}
+
+model ClaimTransaction {
+  id            String      @id @default(uuid()) @db.Uuid
+  userId        String      @db.Uuid
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletAddress String      @db.VarChar(42)
+  amount        Decimal     @db.Decimal(28, 8)
+  nonce         Int
+  signature     String?
+  txHash        String?
+  status        ClaimStatus @default(SIGNED)
+  createdAt     DateTime    @default(now())
+
+  @@unique([userId, nonce])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([walletAddress])
+}
+
+model WalletChallenge {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletAddress String    @db.VarChar(42)
+  nonce         String    @unique
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([expiresAt])
+}
+
+model SystemConfig {
+  key         String   @id
+  valueJson   Json
+  valueType   String
+  category    String
+  description String
+  updatedBy   String?  @db.Uuid
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+model AdminAuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  adminId   String   @db.Uuid
+  admin     User     @relation("AuditAdmin", fields: [adminId], references: [id])
+  key       String
+  oldValue  Json
+  newValue  Json
+  ipAddress String
+  createdAt DateTime @default(now())
+
+  @@index([adminId, createdAt(sort: Desc)])
+  @@index([key, createdAt(sort: Desc)])
+}

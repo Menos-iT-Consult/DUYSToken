@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm install --include=dev",
+  "buildCommand": "npm run build --workspace=@duys/web",
+  "outputDirectory": "apps/web/.next",
+  "regions": ["iad1"],
+  "functions": {
+    "apps/web/app/api/**/*.ts": {
+      "runtime": "nodejs24.x",
+      "maxDuration": 30
+    }
+  }
+}
