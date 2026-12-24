@@ -30,7 +30,7 @@ export default function AdminPage() {
               <span className="feature-icon icon-purple">{section.icon}</span>
               <h3>{section.title}</h3>
               <p>{section.description}</p>
-              {"href" in section && <Link className="text-link" href={section.href}>{section.actionLabel}</Link>}
+              {"href" in section && section.href && <Link className="text-link" href={section.href}>{section.actionLabel}</Link>}
               <span className="restricted-label">Authorized access only</span>
             </div>
           ))}
