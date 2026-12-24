@@ -18,6 +18,8 @@ export async function POST(request: Request) {
     const user = await requireUser(request);
     await requireKycEnabled();
     const input = kycEvidenceUploadSchema.parse(await readJson(request));
+    const livenessNonce = input.type === "SELFIE" ? input.livenessNonce : undefined;
+    const livenessProof = input.type === "SELFIE" ? input.livenessProof : undefined;
     const config = await getSystemConfig();
     const maxImageBytes = requiredConfigValue(
       config as unknown as Record<string, unknown>,
@@ -33,7 +35,7 @@ export async function POST(request: Request) {
       throw new ApiError(413, "This image exceeds the configured upload limit", "evidence_too_large");
     }
     if (input.type === "SELFIE") {
-      if (!input.livenessNonce || !input.livenessProof) {
+      if (!livenessNonce || !livenessProof) {
         throw new ApiError(400, "Complete the selfie liveness challenge first", "liveness_required");
       }
     }
@@ -49,11 +51,14 @@ export async function POST(request: Request) {
       if (!submission.livenessNonce || !submission.livenessCompletedAt) {
         throw new ApiError(400, "Complete the selfie liveness challenge first", "liveness_required");
       }
-      const nonceHash = createHash("sha256").update(input.livenessNonce).digest("hex");
+      if (!livenessNonce || !livenessProof) {
+        throw new ApiError(400, "Complete the selfie liveness challenge first", "liveness_required");
+      }
+      const nonceHash = createHash("sha256").update(livenessNonce).digest("hex");
       if (nonceHash !== submission.livenessNonce) {
         throw new ApiError(400, "Liveness challenge does not match this selfie", "liveness_mismatch");
       }
-      const proofHash = createHash("sha256").update(input.livenessProof).digest("hex");
+      const proofHash = createHash("sha256").update(livenessProof).digest("hex");
       if (proofHash !== submission.livenessProofHash) {
         throw new ApiError(400, "Liveness proof does not match this selfie", "liveness_proof_mismatch");
       }
