@@ -22,6 +22,10 @@ const emptyEvidence: EvidenceState = {
   SELFIE: false
 };
 
+function isEvidenceType(value: unknown): value is EvidenceType {
+  return value === "ID_FRONT" || value === "ID_BACK" || value === "SELFIE";
+}
+
 async function responseJson(response: Response) {
   const body = await response.json().catch(() => null);
   if (!response.ok) {
@@ -59,9 +63,10 @@ export function KycApplication({ enabled, retentionDays }: { enabled: boolean; r
       if (active) {
         setBiometricConsent(Boolean(active.consentAt));
         setPrivacyAccepted(Boolean(active.consentVersion));
-        const uploaded = { ...emptyEvidence };
-        for (const item of active.evidence) {
-          if (item.uploadStatus === "UPLOADED") uploaded[item.type] = true;
+        const uploaded: EvidenceState = { ...emptyEvidence };
+        for (const item of active.evidence as Array<{ type: unknown; uploadStatus: string }>) {
+          const evidenceType = item.type;
+          if (item.uploadStatus === "UPLOADED" && isEvidenceType(evidenceType)) uploaded[evidenceType] = true;
         }
         setEvidence(uploaded);
       }
