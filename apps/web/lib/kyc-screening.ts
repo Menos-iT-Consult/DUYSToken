@@ -2,6 +2,7 @@ import {
   createHash,
   timingSafeEqual
 } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { readPrivateObject } from "@/lib/kyc-storage";
 import { cosineSimilarity, decodeFaceTemplate, encodeFaceTemplate } from "@/lib/kyc-crypto";
@@ -28,6 +29,8 @@ type Thresholds = {
   duplicateMatch: number;
   minQuality: number;
 };
+
+type ScreeningFinding = { code: string } & Record<string, string | number>;
 
 type ImageData = {
   rgb: Uint8Array;
@@ -195,7 +198,7 @@ function qualityFindings(type: string, image: ImageData, minimum: number) {
     1 - Math.min(1, (image.underexposedFraction + image.overexposedFraction) / 0.35)
   );
   const score = 0.65 * blurScore + 0.35 * exposureScore;
-  const findings: Array<Record<string, string>> = [];
+  const findings: ScreeningFinding[] = [];
   if (image.blurVariance < 35) findings.push({ code: "image_blurry", evidenceType: type });
   if (image.underexposedFraction > 0.35) findings.push({ code: "image_underexposed", evidenceType: type });
   if (image.overexposedFraction > 0.35) findings.push({ code: "image_overexposed", evidenceType: type });
@@ -412,7 +415,7 @@ async function loadThresholds(): Promise<Thresholds> {
     where: { key: { in: keys } },
     select: { key: true, valueJson: true }
   });
-  const values = new Map(rows.map((row) => [row.key, row.valueJson]));
+  const values = new Map(rows.map((row: { key: string; valueJson: unknown }) => [row.key, row.valueJson]));
   const read = (key: string) => {
     const value = values.get(key);
     if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) {
@@ -513,13 +516,18 @@ async function claimSubmission(submissionId: string) {
 async function saveResult(
   submissionId: string,
   status: "CLEAR" | "REVIEW_REQUIRED",
-  findings: Array<Record<string, unknown>>,
+  findings: ScreeningFinding[],
   metrics: Record<string, Record<string, string | number>>,
   selfieSimilarity: number | undefined,
   template: { userId: string; encrypted: Buffer } | undefined
 ) {
-  const result: Record<string, unknown> = { signals: findings, images: metrics };
-  if (selfieSimilarity !== undefined) result.selfieSimilarity = Number(selfieSimilarity.toFixed(4));
+  const result: Prisma.InputJsonObject = {
+    signals: findings,
+    images: metrics,
+    ...(selfieSimilarity === undefined
+      ? {}
+      : { selfieSimilarity: Number(selfieSimilarity.toFixed(4)) })
+  };
   await prisma.$transaction(async (tx) => {
     const updated = await tx.kycSubmission.updateMany({
       where: { id: submissionId, status: "PENDING", screeningStatus: "PROCESSING" },
@@ -531,7 +539,7 @@ async function saveResult(
         data: [{
           submissionId,
           userId: template.userId,
-          encryptedEmbedding: template.encrypted,
+          encryptedEmbedding: new Uint8Array(template.encrypted),
           encryptionKeyVersion: ENCRYPTION_KEY_VERSION,
           modelVersion: MODEL_VERSION
         }],
@@ -605,7 +613,7 @@ async function analyzeSubmission(submissionId: string) {
   const evidenceEntries = await Promise.all(
     submission.evidence.map(async (item) => [item, await readEvidence(item)] as const)
   );
-  const findings: Array<Record<string, unknown>> = [];
+  const findings: ScreeningFinding[] = [];
   const metrics: Record<string, Record<string, string | number>> = {};
   const embeddings: Partial<Record<"ID_FRONT" | "SELFIE", Float32Array>> = {};
 
