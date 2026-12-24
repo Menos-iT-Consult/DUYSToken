@@ -2,8 +2,8 @@
   "name": "duys",
   "private": true,
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/web",
+    "packages/shared"
   ],
   "scripts": {
     "dev": "turbo run dev",
