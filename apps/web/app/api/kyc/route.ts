@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ApiError, getClientIp, jsonError, readJson, requiredConfigValue } from "@/lib/api";
 import { getSystemConfig } from "@/lib/system-config";
+import { requireKycEnabled } from "@/lib/kyc-access";
 import { lockUser } from "@/lib/transactions";
 
 export async function GET(request: Request) {
@@ -39,6 +40,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
+    await requireKycEnabled();
     const input = kycSubmissionSchema.parse(await readJson(request));
     const config = await getSystemConfig();
     const consentVersion = requiredConfigValue(

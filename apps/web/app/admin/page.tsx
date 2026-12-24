@@ -6,10 +6,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin console" };
 
 const adminSections = [
-  { icon: "⚙", title: "System configuration", description: "Review server-controlled reward and platform settings." },
-  { icon: "◎", title: "KYC review queue", description: "Review identity verification submissions and decisions.", href: "/admin/kyc" },
+  { icon: "⚙", title: "Claims and KYC controls", description: "Open or close new claims and KYC applications.", href: "/admin/settings", actionLabel: "Manage platform controls ↗" },
+  { icon: "◎", title: "KYC review queue", description: "Review identity verification submissions and decisions.", href: "/admin/kyc", actionLabel: "Open review queue ↗" },
+  { icon: "≋", title: "Mining tasks", description: "Create social tasks and configure their DUYS rewards.", href: "/admin/tasks", actionLabel: "Manage tasks ↗" },
   { icon: "◷", title: "Claims and activity", description: "Monitor claim processing and account activity." },
-  { icon: "≋", title: "Audit history", description: "Inspect administrator actions and configuration changes." }
+  { icon: "⌁", title: "Audit history", description: "Inspect administrator actions and configuration changes." }
 ];
 
 export default function AdminPage() {
@@ -29,7 +30,7 @@ export default function AdminPage() {
               <span className="feature-icon icon-purple">{section.icon}</span>
               <h3>{section.title}</h3>
               <p>{section.description}</p>
-              {"href" in section && <Link className="text-link" href={section.href}>Open review queue ↗</Link>}
+              {"href" in section && <Link className="text-link" href={section.href}>{section.actionLabel}</Link>}
               <span className="restricted-label">Authorized access only</span>
             </div>
           ))}

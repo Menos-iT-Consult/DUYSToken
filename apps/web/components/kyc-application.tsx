@@ -35,7 +35,7 @@ async function sha256(file: File) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function KycApplication({ retentionDays }: { retentionDays?: number }) {
+export function KycApplication({ enabled, retentionDays }: { enabled: boolean; retentionDays?: number }) {
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [accountStatus, setAccountStatus] = useState("NOT_STARTED");
   const [biometricConsent, setBiometricConsent] = useState(false);
@@ -164,6 +164,16 @@ export function KycApplication({ retentionDays }: { retentionDays?: number }) {
         <span className="kyc-badge kyc-badge-green">Approved</span>
         <h2>Identity verification complete</h2>
         <p>Your KYC decision has been recorded by a human reviewer.</p>
+      </section>
+    );
+  }
+
+  if (!enabled && submission?.status !== "PENDING") {
+    return (
+      <section className="kyc-application panel">
+        <span className="kyc-badge kyc-badge-amber">Applications paused</span>
+        <h2>KYC is temporarily closed</h2>
+        <p>New applications and evidence submissions are paused by the platform administrator. Any unfinished draft will remain available when KYC reopens.</p>
       </section>
     );
   }

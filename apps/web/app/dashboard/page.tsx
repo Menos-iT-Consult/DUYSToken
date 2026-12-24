@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageIntro, Panel, RewardsDisclosure } from "../../components/page-ui";
+import { MiningTaskBoard } from "../../components/mining-task-board";
 import { getSystemConfig } from "../../lib/system-config";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,9 @@ export default async function DashboardPage() {
           </div>
         </Panel>
       </div>
+      <Panel title="Community mining tasks" description="Complete administrator-published tasks to earn additional unverified DUYS rewards.">
+        <MiningTaskBoard />
+      </Panel>
       <Panel title="Recent account activity" description="Verified events will appear here after you connect an account.">
         <EmptyState icon="◷" title="Nothing to show yet" description="Activity is not available until an account is connected." />
       </Panel>

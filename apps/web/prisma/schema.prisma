@@ -30,8 +30,16 @@ enum MiningLogType {
   SESSION_CLAIM
   AD_BOOST
   REFERRAL_BONUS
+  TASK_REWARD
   ADMIN_ADJUSTMENT
   CLAWBACK
+}
+
+enum MiningTaskType {
+  FOLLOW_ACCOUNT
+  READ_POST
+  REACT_TO_POST
+  SHARE_POST
 }
 
 enum ClaimStatus {
@@ -93,6 +101,8 @@ model User {
   createdAt            DateTime            @default(now())
 
   miningLogs           MiningLog[]
+  createdMiningTasks   MiningTask[]        @relation("MiningTaskCreator")
+  miningTaskCompletions MiningTaskCompletion[]
   adVerifications      AdVerification[]
   kycSubmissions       KycSubmission[]     @relation("KycUser")
   reviewedKyc          KycSubmission[]     @relation("KycReviewer")
@@ -120,6 +130,37 @@ model MiningLog {
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([type, createdAt(sort: Desc)])
+}
+
+model MiningTask {
+  id            String                  @id @default(uuid()) @db.Uuid
+  title         String                  @db.VarChar(120)
+  description   String                  @db.VarChar(1000)
+  type          MiningTaskType
+  referenceUrl  String                  @db.VarChar(2048)
+  rewardAmount  Decimal                 @db.Decimal(28, 8)
+  isOpen        Boolean                 @default(true)
+  createdById   String                  @db.Uuid
+  createdBy     User                    @relation("MiningTaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  completions   MiningTaskCompletion[]
+
+  @@index([isOpen, createdAt(sort: Desc)])
+}
+
+model MiningTaskCompletion {
+  id            String      @id @default(uuid()) @db.Uuid
+  taskId        String      @db.Uuid
+  task          MiningTask  @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  userId        String      @db.Uuid
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submittedUrl  String      @db.VarChar(2048)
+  rewardAmount  Decimal     @db.Decimal(28, 8)
+  createdAt     DateTime    @default(now())
+
+  @@unique([taskId, userId])
+  @@index([userId, createdAt(sort: Desc)])
 }
 
 model AdVerification {

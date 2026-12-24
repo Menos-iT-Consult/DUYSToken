@@ -12,6 +12,24 @@ export const miningIdempotencySchema = z.object({
   idempotencyKey: z.string().trim().min(8).max(128)
 });
 
+export const miningTaskTypes = [
+  "FOLLOW_ACCOUNT",
+  "READ_POST",
+  "REACT_TO_POST",
+  "SHARE_POST"
+] as const;
+
+export const miningTaskRewardSchema = z.string().refine((value) => {
+  if (!/^(?:0|[1-9]\d{0,19})(?:\.\d{1,8})?$/.test(value)) return false;
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole) > 0n || /[1-9]/.test(fraction);
+}, "Reward must be greater than zero with at most 8 decimal places.");
+
+export const miningTaskCompletionSchema = z.object({
+  taskId: z.string().uuid(),
+  verificationUrl: z.string().trim().min(1).max(2048)
+});
+
 export const walletChallengeSchema = z.object({
   walletAddress: z.string().regex(/^0x[a-zA-Z0-9]{40}$/)
 });

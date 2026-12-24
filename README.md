@@ -84,6 +84,12 @@ setting. Seed the database before enabling account creation.
    npm run db:seed
    ```
 
+   The mining-task migration adds administrator-managed social tasks and opens the
+   KYC gate by default. Use `/admin/settings` to open or close claims and new KYC
+   applications, and `/admin/tasks` to publish tasks and configure each reward.
+   Task rewards are credited once per user after an exact normalized reference-link
+   match. This link check does not verify the social action itself.
+
 8. Configure the ad provider webhook:
 
    - Ad verification: `/api/ads/ssv`

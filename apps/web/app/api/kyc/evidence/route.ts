@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ApiError, jsonError, readJson, requiredConfigValue, isFiniteNumber } from "@/lib/api";
 import { getSystemConfig } from "@/lib/system-config";
+import { requireKycEnabled } from "@/lib/kyc-access";
 import { createEvidenceUploadUrl } from "@/lib/kyc-storage";
 
 const extensionByType = {
@@ -15,6 +16,7 @@ const extensionByType = {
 export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
+    await requireKycEnabled();
     const input = kycEvidenceUploadSchema.parse(await readJson(request));
     const config = await getSystemConfig();
     const maxImageBytes = requiredConfigValue(

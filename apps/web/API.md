@@ -12,6 +12,8 @@ tokens with `NEXTAUTH_SECRET`.
 | `/api/onboarding/country` | PATCH | User |
 | `/api/mining/start` | POST | User |
 | `/api/mining/claim` | POST | User |
+| `/api/mining/tasks` | GET | User; open tasks and completion state |
+| `/api/mining/tasks/complete` | POST | User; exact HTTPS reference-link match |
 | `/api/ads/ssv` | POST | Provider HMAC |
 | `/api/leaderboards` | GET | Public |
 | `/api/referrals` | GET, PATCH | User |
@@ -21,6 +23,8 @@ tokens with `NEXTAUTH_SECRET`.
 | `/api/kyc/submit` | POST | User |
 | `/api/admin/kyc` | GET, POST | `OPS_MODERATOR` or `SUPER_ADMIN` |
 | `/api/admin/kyc/evidence/[evidenceId]` | GET | `OPS_MODERATOR` or `SUPER_ADMIN`; short-lived access URL |
+| `/api/admin/tasks` | GET, POST | `SUPER_ADMIN` |
+| `/api/admin/tasks/[taskId]` | PATCH | `SUPER_ADMIN` |
 | `/api/cron/kyc-retention` | GET | `CRON_SECRET` bearer token |
 | `/api/wallet/challenge` | POST | User |
 | `/api/wallet/verify` | POST | User |
@@ -28,7 +32,11 @@ tokens with `NEXTAUTH_SECRET`.
 | `/api/admin/config` | GET, POST, PATCH, DELETE | Admin; writes require `SUPER_ADMIN` |
 | `/api/admin/audit` | GET | `OPS_MODERATOR` or `SUPER_ADMIN` |
 
-Mining start and claim requests require an `idempotencyKey`. The rewarded-ad webhook
+Mining start and claim requests require an `idempotencyKey`. Mining tasks can be completed once per onboarded user; a failed link comparison
+creates no completion and can be retried after the task is performed and the matching
+reference URL is submitted. Rewards go to the verified balance for KYC-approved users
+and to the unverified balance otherwise.
+The rewarded-ad webhook
 signature is HMAC-SHA256 over the UTF-8 JSON array `[provider, providerTxId, sessionId]`;
 the application no longer uses a third-party KYC callback. Applicants consent to or decline
 biometric screening, create a draft at `POST /api/kyc`, upload ID/selfie evidence directly to private R2 using short-lived
@@ -36,6 +44,13 @@ presigned URLs, and submit for automated screening or manual review. A consented
 triggers one bounded Node.js screening task in the Vercel application after the response;
 there is no persistent worker or screening poller. Screening failure or timeout routes the
 case to manual review. Every final KYC decision is made by an authorized human reviewer.
+
+The `SUPER_ADMIN` platform-controls page opens/closes claim preparation and new KYC
+applications. Closing KYC prevents draft creation, new upload URLs, and submission;
+review of already-submitted cases continues. Mining tasks are managed in the admin
+tasks page. A task reward is credited once per user after the submitted HTTPS URL
+matches the administrator's reference URL; this URL comparison does not verify that
+the user actually followed, read, reacted, or shared the linked content.
 
 The browser uploads directly to R2, so configure bucket CORS for the exact production
 web origin, `PUT`, `Content-Type`, and `x-amz-meta-sha256`. Do not enable public object

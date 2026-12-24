@@ -45,6 +45,14 @@ export async function getSystemConfig(): Promise<Partial<SystemConfig>> {
   }
 }
 
+export async function getFreshSystemConfigValue(key: string): Promise<unknown> {
+  const row = await prisma.systemConfig.findUnique({
+    where: { key },
+    select: { valueJson: true }
+  });
+  return row?.valueJson;
+}
+
 export async function invalidateSystemConfigCache(): Promise<void> {
   if (!redis) return;
   try {

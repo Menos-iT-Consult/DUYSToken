@@ -3,12 +3,14 @@ import { kycSubmitSchema } from "@duys/shared";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ApiError, getClientIp, jsonError, readJson } from "@/lib/api";
+import { requireKycEnabled } from "@/lib/kyc-access";
 import { lockUser } from "@/lib/transactions";
 import { screenKycSubmission } from "@/lib/kyc-screening";
 
 export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
+    await requireKycEnabled();
     const input = kycSubmitSchema.parse(await readJson(request));
     const result = await prisma.$transaction(async (tx) => {
       await lockUser(tx, user.id);

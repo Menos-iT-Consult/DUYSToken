@@ -11,7 +11,7 @@ import {
   requiredConfigValue,
   isFiniteNumber
 } from "@/lib/api";
-import { getSystemConfig } from "@/lib/system-config";
+import { getFreshSystemConfigValue, getSystemConfig } from "@/lib/system-config";
 import { lockUser } from "@/lib/transactions";
 
 export async function POST(request: Request) {
@@ -27,8 +27,11 @@ export async function POST(request: Request) {
 
     const config = await getSystemConfig();
     const values = config as unknown as Record<string, unknown>;
-    const claimEnabled = requiredConfigValue(values, "tge_claim_enabled", (value): value is boolean =>
-      typeof value === "boolean");
+    const claimEnabled = requiredConfigValue(
+      { tge_claim_enabled: await getFreshSystemConfigValue("tge_claim_enabled") },
+      "tge_claim_enabled",
+      (value): value is boolean => typeof value === "boolean"
+    );
     const requireKyc = requiredConfigValue(values, "require_kyc_for_claim", (value): value is boolean =>
       typeof value === "boolean");
     const requireWallet = requiredConfigValue(values, "require_wallet_for_claim", (value): value is boolean =>

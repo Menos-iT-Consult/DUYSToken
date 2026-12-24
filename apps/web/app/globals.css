@@ -260,6 +260,35 @@ button, input { font: inherit; }
 .admin-tile .feature-icon { width: 35px; height: 35px; border-radius: 11px; font-size: 16px; }
 .admin-tile h3 { margin: 14px 0 5px; font: 700 12px Manrope, sans-serif; }
 .admin-tile p { min-height: 39px; margin: 0; color: #858899; font-size: 10px; line-height: 1.55; }
+
+.platform-gates { display: grid; gap: 12px; }
+.platform-gate-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px; border: 1px solid #efeff3; border-radius: 12px; background: #fdfdfe; }
+.platform-gate-card p { margin: 6px 0 9px; color: #777a8a; font-size: 11px; line-height: 1.65; }
+.platform-gate-card strong { color: #252735; font-size: 12px; }
+.admin-task-workspace { display: grid; gap: 22px; }
+.admin-task-form { display: grid; gap: 13px; }
+.admin-task-form h2, .admin-task-list-heading h2 { margin: 0; font: 700 18px Manrope, sans-serif; }
+.admin-task-form label, .mining-task-submit label { display: grid; gap: 7px; color: #3e4050; font-size: 11px; font-weight: 700; }
+.admin-task-form input, .admin-task-form select, .admin-task-form textarea, .mining-task-submit input { width: 100%; padding: 11px 12px; border: 1px solid #dedfe6; border-radius: 8px; color: #252735; background: #fff; font: 500 12px Manrope, sans-serif; }
+.admin-task-form textarea { resize: vertical; }
+.admin-task-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.admin-task-list { display: grid; gap: 12px; }
+.admin-task-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-task-card { display: grid; gap: 11px; }
+.admin-task-card-heading, .mining-task-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.admin-task-card-heading h3, .mining-task-heading h3 { margin: 9px 0 4px; font: 700 15px Manrope, sans-serif; }
+.admin-task-card-heading p, .admin-task-card > p, .mining-task-card > p { margin: 0; color: #777a8a; font-size: 11px; line-height: 1.7; }
+.admin-task-card-heading > a { color: #5963b2; font-size: 11px; white-space: nowrap; }
+.mining-task-board { display: grid; gap: 13px; }
+.mining-task-card { display: grid; gap: 11px; padding: 16px; border: 1px solid #efeff3; border-radius: 11px; background: #fdfdfe; }
+.mining-task-heading { align-items: center; }
+.mining-task-heading h3 { margin-bottom: 0; }
+.mining-task-heading > strong { color: #5963b2; font-size: 13px; white-space: nowrap; }
+.mining-task-submit { display: flex; align-items: flex-end; gap: 10px; }
+.mining-task-submit label { flex: 1; }
+.task-board-status { margin: 0; color: #777a8a; font-size: 12px; line-height: 1.7; }
+.task-board-status a { color: #5963b2; font-weight: 700; }
+.task-board-status button { padding: 0; border: 0; color: #5963b2; background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
 .restricted-label { display: inline-block; margin-top: 9px; color: #8b7cc8; font: 9px "DM Mono", monospace; }
 
 @media (max-width: 900px) {
@@ -320,6 +349,8 @@ button, input { font: inherit; }
   .admin-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .admin-tile { padding: 12px; }
   .admin-tile h3 { font-size: 11px; }
+  .platform-gate-card, .mining-task-submit { align-items: stretch; flex-direction: column; }
+  .admin-task-card-heading, .mining-task-heading { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }

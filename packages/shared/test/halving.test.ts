@@ -24,6 +24,7 @@ const config: SystemConfig = {
   country_ranking_metric: "TOTAL_MINED",
   country_lock_policy: "LOCK_AFTER_ONBOARDING",
   tge_claim_enabled: false,
+  kyc_enabled: true,
   require_kyc_for_claim: true,
   require_wallet_for_claim: true,
   min_claim_amount_duys: 10,
