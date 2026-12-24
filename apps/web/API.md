@@ -16,7 +16,12 @@ tokens with `NEXTAUTH_SECRET`.
 | `/api/leaderboards` | GET | Public |
 | `/api/referrals` | GET, PATCH | User |
 | `/api/kyc` | GET, POST | User |
-| `/api/kyc/webhook` | POST | Provider HMAC |
+| `/api/kyc/evidence` | POST | User; presigned private upload |
+| `/api/kyc/evidence/complete` | POST | User |
+| `/api/kyc/submit` | POST | User |
+| `/api/admin/kyc` | GET, POST | `OPS_MODERATOR` or `SUPER_ADMIN` |
+| `/api/admin/kyc/evidence/[evidenceId]` | GET | `OPS_MODERATOR` or `SUPER_ADMIN`; short-lived access URL |
+| `/api/cron/kyc-retention` | GET | `CRON_SECRET` bearer token |
 | `/api/wallet/challenge` | POST | User |
 | `/api/wallet/verify` | POST | User |
 | `/api/claims/prepare` | POST | User |
@@ -25,8 +30,20 @@ tokens with `NEXTAUTH_SECRET`.
 
 Mining start and claim requests require an `idempotencyKey`. The rewarded-ad webhook
 signature is HMAC-SHA256 over the UTF-8 JSON array `[provider, providerTxId, sessionId]`;
-the KYC callback signature is over `[userId, providerRef, status]`. Send either as a hex digest, optionally
-prefixed with `sha256=`, using the corresponding provider secret environment variable.
+the application no longer uses a third-party KYC callback. Applicants consent to or decline
+biometric screening, create a draft at `POST /api/kyc`, upload ID/selfie evidence directly to private R2 using short-lived
+presigned URLs, and submit for automated screening or manual review. A consented submission
+triggers one bounded Node.js screening task in the Vercel application after the response;
+there is no persistent worker or screening poller. Screening failure or timeout routes the
+case to manual review. Every final KYC decision is made by an authorized human reviewer.
+
+The browser uploads directly to R2, so configure bucket CORS for the exact production
+web origin, `PUT`, `Content-Type`, and `x-amz-meta-sha256`. Do not enable public object
+access. Store the pinned YuNet and SFace model files in the same private bucket and set
+their object keys in `KYC_YUNET_MODEL_KEY` and `KYC_SFACE_MODEL_KEY`. The app verifies each
+model's SHA-256 digest before creating the ONNX sessions. Configure `KYC_ENCRYPTION_KEY`
+as a stable base64-encoded 32-byte key for face templates and set `CRON_SECRET` for the
+retention cleanup cron.
 
 Wallet challenges are one-use EIP-191 messages for externally owned accounts. Claim
 preparation reserves the verified balance and returns a server signature and exact

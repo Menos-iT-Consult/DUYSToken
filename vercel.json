@@ -5,6 +5,12 @@
   "buildCommand": "npm run build --workspace=@duys/web",
   "outputDirectory": "apps/web/.next",
   "regions": ["iad1"],
+  "crons": [
+    {
+      "path": "/api/cron/kyc-retention",
+      "schedule": "0 2 * * *"
+    }
+  ],
   "functions": {
     "apps/web/app/api/**/*.ts": {
       "runtime": "nodejs24.x",

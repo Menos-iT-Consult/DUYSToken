@@ -5,6 +5,7 @@ import type { SystemConfig } from "../src/config.js";
 
 const config: SystemConfig = {
   session_duration_hours: 24,
+  auth_session_duration_hours: 72,
   base_mining_rate_per_hour: 1,
   halving_threshold_tokens: 100000000,
   halving_multiplier: 0.5,
@@ -26,6 +27,15 @@ const config: SystemConfig = {
   require_kyc_for_claim: true,
   require_wallet_for_claim: true,
   min_claim_amount_duys: 10,
+  claim_signature_deadline_seconds: 900,
+  kyc_retention_days: 90,
+  kyc_max_image_bytes: 10485760,
+  kyc_retention_batch_size: 50,
+  kyc_upload_url_expiry_seconds: 300,
+  kyc_selfie_match_threshold: 0.72,
+  kyc_duplicate_match_threshold: 0.82,
+  kyc_min_image_quality_score: 0.65,
+  kyc_consent_version: "v1",
   maintenance_mode: false
 };
 

@@ -20,8 +20,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
         </nav>
         <div className="header-actions">
-          <Link className="admin-link" href="/admin">Admin</Link>
-          <Link className="button button-small button-dark" href="/dashboard">Account <span aria-hidden="true">↗</span></Link>
+          <Link className="button button-small button-dark" href="/auth">Sign in <span aria-hidden="true">↗</span></Link>
         </div>
       </header>
       <main className="site-content">{children}</main>

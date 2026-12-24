@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { Linking } from "react-native";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Field, Notice, PageHeader, Screen, Text } from "../../components/ui";
+import { Button, Card, Notice, PageHeader, Screen, Text } from "../../components/ui";
+
+const webUrl = process.env.EXPO_PUBLIC_WEB_URL;
 
 function display(data: ApiRecord | null, key: string) {
   const value = data?.[key];
@@ -9,11 +12,8 @@ function display(data: ApiRecord | null, key: string) {
 
 export default function ProfileScreen() {
   const [data, setData] = useState<ApiRecord | null>(null);
-  const [providerRef, setProviderRef] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -28,23 +28,16 @@ export default function ProfileScreen() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  async function submitKyc() {
+  async function openKyc() {
     setError("");
-    setMessage("");
-    if (!providerRef.trim()) {
-      setError("Enter the reference returned by the approved identity verification provider.");
+    if (!webUrl) {
+      setError("Secure KYC portal is not configured. Set EXPO_PUBLIC_WEB_URL.");
       return;
     }
-    setSubmitting(true);
     try {
-      await api.submitKyc({ providerRef });
-      setMessage("Verification reference submitted. Your status changes only after the server/provider confirms it.");
-      setProviderRef("");
-      await refresh();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Could not submit verification.");
-    } finally {
-      setSubmitting(false);
+      await Linking.openURL(new URL("/kyc", webUrl).toString());
+    } catch (openError) {
+      setError(openError instanceof Error ? openError.message : "Could not open the secure KYC portal.");
     }
   }
 
@@ -61,21 +54,13 @@ export default function ProfileScreen() {
         <Text variant="eyebrow">IDENTITY VERIFICATION</Text>
         <Text variant="title">Status: {display(data, "kycStatus")}</Text>
         <Text variant="body">
-          Verification is handled by an approved provider. Never enter identity documents or sensitive personal data here.
+          Submit your ID and selfie through the private DUYS web portal. Automated screening is optional and a human reviewer makes every final decision.
         </Text>
-        <Field
-          label="Provider reference"
-          value={providerRef}
-          onChangeText={setProviderRef}
-          placeholder="Reference from your provider"
-          autoCapitalize="none"
-        />
-        <Button label={submitting ? "Submitting..." : "Submit verification reference"} onPress={() => void submitKyc()} disabled={submitting} />
+        <Button label="Open secure KYC portal" onPress={() => void openKyc()} disabled={!webUrl} />
       </Card>
       <Notice>
-        KYC approval is determined by the provider and DUYS server. Submitting a reference does not mean your verification has been approved.
+        Evidence is stored privately and removed according to the platform's configured retention policy. You can decline biometric screening and request manual review.
       </Notice>
-      {message ? <Text style={{ color: "#b9f568" }}>{message}</Text> : null}
       {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
       <Button label={loading ? "Loading profile..." : "Refresh profile"} kind="secondary" onPress={() => void refresh()} disabled={loading} />
     </Screen>

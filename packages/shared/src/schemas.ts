@@ -22,7 +22,30 @@ export const walletVerifySchema = walletChallengeSchema.extend({
 });
 
 export const kycSubmissionSchema = z.object({
-  providerRef: z.string().trim().min(1).max(255)
+  acceptPrivacyPolicy: z.literal(true),
+  biometricConsent: z.boolean()
+});
+
+export const kycEvidenceUploadSchema = z.object({
+  submissionId: z.string().uuid(),
+  type: z.enum(["ID_FRONT", "ID_BACK", "SELFIE"]),
+  contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  sizeBytes: z.number().int().positive(),
+  checksumSha256: z.string().regex(/^[a-fA-F0-9]{64}$/)
+});
+
+export const kycEvidenceCompleteSchema = z.object({
+  evidenceId: z.string().uuid()
+});
+
+export const kycSubmitSchema = z.object({
+  submissionId: z.string().uuid()
+});
+
+export const kycReviewSchema = z.object({
+  submissionId: z.string().uuid(),
+  decision: z.enum(["APPROVED", "REJECTED"]),
+  reason: z.string().trim().min(10).max(2000)
 });
 
 export const adWebhookSchema = z.object({

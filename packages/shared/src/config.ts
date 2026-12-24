@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const SYSTEM_CONFIG_KEYS = [
   "session_duration_hours",
+  "auth_session_duration_hours",
   "base_mining_rate_per_hour",
   "halving_threshold_tokens",
   "halving_multiplier",
@@ -24,6 +25,14 @@ export const SYSTEM_CONFIG_KEYS = [
   "require_wallet_for_claim",
   "min_claim_amount_duys",
   "claim_signature_deadline_seconds",
+  "kyc_retention_days",
+  "kyc_max_image_bytes",
+  "kyc_retention_batch_size",
+  "kyc_upload_url_expiry_seconds",
+  "kyc_selfie_match_threshold",
+  "kyc_duplicate_match_threshold",
+  "kyc_min_image_quality_score",
+  "kyc_consent_version",
   "maintenance_mode"
 ] as const;
 
@@ -31,6 +40,7 @@ export type SystemConfigKey = (typeof SYSTEM_CONFIG_KEYS)[number];
 
 export const SYSTEM_CONFIG_VALUE_TYPES = {
   session_duration_hours: "number",
+  auth_session_duration_hours: "number",
   base_mining_rate_per_hour: "number",
   halving_threshold_tokens: "number",
   halving_multiplier: "number",
@@ -53,11 +63,20 @@ export const SYSTEM_CONFIG_VALUE_TYPES = {
   require_wallet_for_claim: "boolean",
   min_claim_amount_duys: "number",
   claim_signature_deadline_seconds: "integer",
+  kyc_retention_days: "integer",
+  kyc_max_image_bytes: "integer",
+  kyc_retention_batch_size: "integer",
+  kyc_upload_url_expiry_seconds: "integer",
+  kyc_selfie_match_threshold: "number",
+  kyc_duplicate_match_threshold: "number",
+  kyc_min_image_quality_score: "number",
+  kyc_consent_version: "string",
   maintenance_mode: "boolean"
 } as const satisfies Record<SystemConfigKey, "number" | "integer" | "boolean" | "string" | "object">;
 
 export const systemConfigValueSchemas = {
   session_duration_hours: z.number().positive(),
+  auth_session_duration_hours: z.number().positive(),
   base_mining_rate_per_hour: z.number().nonnegative(),
   halving_threshold_tokens: z.number().positive(),
   halving_multiplier: z.number().positive(),
@@ -80,11 +99,20 @@ export const systemConfigValueSchemas = {
   require_wallet_for_claim: z.boolean(),
   min_claim_amount_duys: z.number().nonnegative(),
   claim_signature_deadline_seconds: z.number().int().positive(),
+  kyc_retention_days: z.number().int().positive(),
+  kyc_max_image_bytes: z.number().int().positive(),
+  kyc_retention_batch_size: z.number().int().positive(),
+  kyc_upload_url_expiry_seconds: z.number().int().positive(),
+  kyc_selfie_match_threshold: z.number().min(0).max(1),
+  kyc_duplicate_match_threshold: z.number().min(0).max(1),
+  kyc_min_image_quality_score: z.number().min(0).max(1),
+  kyc_consent_version: z.string().trim().min(1).max(64),
   maintenance_mode: z.boolean()
 } satisfies Record<SystemConfigKey, z.ZodType>;
 
 export type SystemConfig = {
   session_duration_hours: number;
+  auth_session_duration_hours: number;
   base_mining_rate_per_hour: number;
   halving_threshold_tokens: number;
   halving_multiplier: number;
@@ -110,5 +138,13 @@ export type SystemConfig = {
   require_wallet_for_claim: boolean;
   min_claim_amount_duys: number;
   claim_signature_deadline_seconds: number;
+  kyc_retention_days: number;
+  kyc_max_image_bytes: number;
+  kyc_retention_batch_size: number;
+  kyc_upload_url_expiry_seconds: number;
+  kyc_selfie_match_threshold: number;
+  kyc_duplicate_match_threshold: number;
+  kyc_min_image_quality_score: number;
+  kyc_consent_version: string;
   maintenance_mode: boolean;
 };

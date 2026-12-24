@@ -1,10 +1,6 @@
-import {
-  kycSubmissionSchema,
-  onboardingSchema
-} from "@duys/shared";
+import { onboardingSchema } from "@duys/shared";
 
 export type OnboardingInput = ReturnType<typeof onboardingSchema.parse>;
-export type KycSubmissionInput = ReturnType<typeof kycSubmissionSchema.parse>;
 export type ApiRecord = Record<string, unknown>;
 
 export class ApiError extends Error {
@@ -62,7 +58,5 @@ export const api = {
   ads: () => request<ApiRecord>("/api/ads"),
   leaderboards: () => request<ApiRecord>("/api/leaderboards"),
   referrals: () => request<ApiRecord>("/api/referrals"),
-  profile: () => request<ApiRecord>("/api/profile"),
-  submitKyc: (input: KycSubmissionInput) =>
-    post<ApiRecord>("/api/kyc", kycSubmissionSchema.parse(input))
+  profile: () => request<ApiRecord>("/api/profile")
 };

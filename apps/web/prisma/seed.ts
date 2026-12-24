@@ -13,6 +13,7 @@ type ConfigSeed = {
 
 const CONFIG_SEEDS: ConfigSeed[] = [
   { key: "session_duration_hours", value: 24, valueType: "number", category: "Mining & Halving", description: "Duration of one cloud reward session." },
+  { key: "auth_session_duration_hours", value: 72, valueType: "number", category: "Authentication", description: "Lifetime of a signed user session." },
   { key: "base_mining_rate_per_hour", value: 1, valueType: "number", category: "Mining & Halving", description: "Initial reward rate per hour before epoch scaling." },
   { key: "halving_threshold_tokens", value: 100000000, valueType: "number", category: "Mining & Halving", description: "Global mined total required for a halving epoch." },
   { key: "halving_multiplier", value: 0.5, valueType: "number", category: "Mining & Halving", description: "Rate multiplier applied at each epoch." },
@@ -35,6 +36,14 @@ const CONFIG_SEEDS: ConfigSeed[] = [
   { key: "require_wallet_for_claim", value: true, valueType: "boolean", category: "KYC, Claims & Platform Gates", description: "Require verified wallet for claims." },
   { key: "min_claim_amount_duys", value: 10, valueType: "number", category: "KYC, Claims & Platform Gates", description: "Minimum claimable balance." },
   { key: "claim_signature_deadline_seconds", value: 900, valueType: "integer", category: "KYC, Claims & Platform Gates", description: "EIP-712 claim signature lifetime." },
+  { key: "kyc_retention_days", value: 90, valueType: "integer", category: "KYC, Claims & Platform Gates", description: "Days to retain KYC evidence and biometric templates after final decision." },
+  { key: "kyc_max_image_bytes", value: 10485760, valueType: "integer", category: "KYC, Claims & Platform Gates", description: "Maximum allowed size per KYC image." },
+  { key: "kyc_retention_batch_size", value: 50, valueType: "integer", category: "KYC, Claims & Platform Gates", description: "Maximum KYC evidence deletion cases processed per scheduled run." },
+  { key: "kyc_upload_url_expiry_seconds", value: 300, valueType: "integer", category: "KYC, Claims & Platform Gates", description: "Lifetime of a presigned private evidence upload URL." },
+  { key: "kyc_selfie_match_threshold", value: 0.72, valueType: "number", category: "KYC, Claims & Platform Gates", description: "Minimum similarity signal for an ID-to-selfie face match; calibrate for deployed model." },
+  { key: "kyc_duplicate_match_threshold", value: 0.82, valueType: "number", category: "KYC, Claims & Platform Gates", description: "Similarity signal for possible repeated face across retained applications; calibrate for deployed model." },
+  { key: "kyc_min_image_quality_score", value: 0.65, valueType: "number", category: "KYC, Claims & Platform Gates", description: "Minimum image quality score; calibrate with deployed image pipeline." },
+  { key: "kyc_consent_version", value: "v1", valueType: "string", category: "KYC, Claims & Platform Gates", description: "Version of the biometric-processing consent text." },
   { key: "maintenance_mode", value: false, valueType: "boolean", category: "KYC, Claims & Platform Gates", description: "Whether public mutations are paused." }
 ];
 
