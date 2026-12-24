@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageIntro } from "../../components/page-ui";
 import { AccountMiningDashboard } from "../../components/account-mining-dashboard";
 import { getSystemConfig } from "../../lib/system-config";
@@ -20,7 +21,9 @@ export default async function DashboardPage() {
 
   return (
     <div className="page-stack">
-      <PageIntro eyebrow="Your account" title="Rewards dashboard" description="Start sessions, claim completed rewards, and complete platform tasks from one place." />
+      <PageIntro eyebrow="Your account" title="Rewards dashboard" description="Start sessions, claim completed rewards, and complete platform tasks from one place.">
+        <Link className="stats-menu-link" href="/stats" aria-label="Open stats">••••</Link>
+      </PageIntro>
       <AccountMiningDashboard
         displayName={account.displayName ?? ""}
         email={account.email}

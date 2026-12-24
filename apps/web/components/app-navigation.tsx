@@ -47,12 +47,11 @@ export function AppNavigation({
 
   const items: NavigationItem[] = signedIn
     ? [
-        { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
-        { href: "/dashboard#mining-tasks", label: "Mining tasks", icon: "tasks" },
-        { href: "/kyc", label: "KYC", icon: "kyc" },
-        { href: "/claim", label: "Claims", icon: "claim" },
-        { href: "/referrals", label: "Referrals", icon: "referrals" },
-        { href: "/leaderboards", label: "Leaderboard", icon: "leaderboard" }
+        { href: "/dashboard", label: "Home", icon: "dashboard" },
+        { href: "/dashboard#mining-tasks", label: "Tasks", icon: "tasks" },
+        { href: "/dashboard#mine", label: "Mine", icon: "kyc" },
+        { href: "/referrals", label: "Team", icon: "referrals" },
+        { href: "/profile", label: "Profile", icon: "admin" }
       ]
     : [
         { href: "/#about", label: "About", icon: "dashboard" },
@@ -100,6 +99,16 @@ export function AppNavigation({
         </div>
       </aside>
       {open && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+      {signedIn && (
+        <nav className="mobile-bottom-nav" aria-label="Account navigation">
+          {items.slice(0, 5).map((item) => (
+            <Link key={item.href} href={item.href}>
+              <span><Icon name={item.icon} /></span>
+              <small>{item.label}</small>
+            </Link>
+          ))}
+        </nav>
+      )}
     </>
   );
 }

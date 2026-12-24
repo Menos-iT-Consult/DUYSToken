@@ -11,7 +11,7 @@ export async function GET() {
     const metric = requiredConfigValue(values, "country_ranking_metric", (value): value is string =>
       value === "TOTAL_MINED" || value === "AVERAGE_PER_USER");
 
-    const [users, countryRows] = await Promise.all([
+    const [users, countryRows, globalTotals, activeUsers, growthUsers] = await Promise.all([
       prisma.user.findMany({
         where: { isBanned: false, role: { not: "SUPER_ADMIN" } },
         orderBy: [{ totalMined: "desc" }, { id: "asc" }],
@@ -24,6 +24,16 @@ export async function GET() {
         _sum: { totalMined: true },
         _avg: { totalMined: true },
         _count: { _all: true }
+      }),
+      prisma.user.aggregate({
+        where: { isBanned: false, role: { not: "SUPER_ADMIN" } },
+        _sum: { totalMined: true }
+      }),
+      prisma.user.count({ where: { isMining: true, sessionEndsAt: { gt: new Date() } } }),
+      prisma.user.findMany({
+        where: { createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } },
+        select: { createdAt: true },
+        orderBy: { createdAt: "asc" }
       })
     ]);
 
@@ -42,6 +52,19 @@ export async function GET() {
         averageMinedPerUser: row._avg.totalMined?.toFixed(8) ?? "0",
         userCount: row._count._all
       }));
+    const growth = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date();
+      date.setHours(0, 0, 0, 0);
+      date.setDate(date.getDate() - (6 - index));
+      const next = new Date(date);
+      next.setDate(next.getDate() + 1);
+      return {
+        date: date.toISOString().slice(0, 10),
+        users: growthUsers.filter((entry) =>
+          entry.createdAt >= date && entry.createdAt < next
+        ).length
+      };
+    });
 
     return Response.json({
       individuals: users.map((entry, index) => ({
@@ -53,6 +76,9 @@ export async function GET() {
         verifiedBalance: entry.verifiedBalance.toFixed(8)
       })),
       countries,
+      activeUsers,
+      globalMined: globalTotals._sum.totalMined?.toFixed(8) ?? "0",
+      userGrowth: growth,
       countryRankingMetric: metric
     });
   } catch (error) {

@@ -27,7 +27,7 @@ export default async function ReferralsPage() {
     <div className="page-stack">
       <PageIntro eyebrow="Grow the community" title="Good things travel together." description="Invite people through your account’s referral tools and follow the server-verified activity associated with your referrals." />
       <div className="referral-hero">
-        <div><span className="eyebrow">Your invite link</span><h2>Make it a shared journey.</h2><p>Share a private referral link that preloads the sign-up form. Keep invites genuine and follow the platform terms.</p><a className="button button-primary" href="#referral-tools">Open referral tools <span aria-hidden="true">↗</span></a></div>
+        <div><span className="eyebrow">Your invite link</span><h2>Make it a shared journey.</h2><p>Share a private referral link that preloads the sign-up form. Keep invites genuine and follow the platform terms.</p><a className="button button-primary" href="#referral-tools">Open referral tools</a></div>
         <div className="referral-art" aria-hidden="true"><span>+</span><i /><b /><em /></div>
       </div>
       <div id="referral-tools">
@@ -45,7 +45,7 @@ export default async function ReferralsPage() {
         </Panel>
         <Panel title="Your referral activity" description="Personal referrals are not shown in this public companion view.">
           <div className="referral-count"><strong>—</strong><span>Connect your account to view verified activity.</span></div>
-          <Link className="text-link" href="/dashboard">Go to dashboard <span aria-hidden="true">↗</span></Link>
+          <Link className="text-link" href="/dashboard">Go to dashboard</Link>
         </Panel>
       </div>
       <div className="notice-card"><span className="notice-icon">i</span><p><strong>Transparent rewards.</strong> Referral rewards, where eligible, are recorded and verified by the server. Rewards can be adjusted by current platform configuration and terms.</p></div>

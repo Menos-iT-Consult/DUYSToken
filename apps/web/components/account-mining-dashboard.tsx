@@ -147,6 +147,7 @@ export function AccountMiningDashboard(props: Props) {
         <div className="metric-card"><span>Task completion</span><strong>{loading ? "…" : session?.taskCompletions}</strong><small>{session?.adViews ?? 0} ad boosts · {session?.adsWatchedInSession ?? 0} this session</small></div>
       </div>
 
+      <div id="mine">
       <Panel title="Mining session" description={`Account: ${props.displayName || props.email}${props.countryCode ? ` · ${props.countryCode}` : ""}`}>
         {loading ? (
           <p className="task-board-status">Loading session…</p>
@@ -173,6 +174,7 @@ export function AccountMiningDashboard(props: Props) {
         )}
         <p className="panel-footnote">The session is recorded server-side. Claim only becomes available after the configured session duration has ended.</p>
       </Panel>
+      </div>
 
       <div className="content-grid content-grid-wide">
         <Panel title="Account setup" description="Your account verification and claim readiness.">

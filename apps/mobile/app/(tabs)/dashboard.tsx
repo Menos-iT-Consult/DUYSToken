@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { Pressable, View } from "react-native";
+import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
 import { Button, Card, Metric, Notice, PageHeader, Screen, Text } from "../../components/ui";
 
@@ -8,8 +10,14 @@ function display(value: unknown, fallback: string) {
   return fallback;
 }
 
+function isRecord(value: unknown): value is ApiRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export default function DashboardScreen() {
   const [data, setData] = useState<ApiRecord | null>(null);
+  const [profile, setProfile] = useState<ApiRecord | null>(null);
+  const [rankings, setRankings] = useState<ApiRecord | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -17,7 +25,14 @@ export default function DashboardScreen() {
   const refresh = useCallback(async () => {
     try {
       setError("");
-      setData(await api.dashboard());
+      const [session, account, leaderboard] = await Promise.all([
+        api.dashboard(),
+        api.profile(),
+        api.leaderboards()
+      ]);
+      setData(session);
+      setProfile(isRecord(account.user) ? account.user : null);
+      setRankings(leaderboard);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not load your dashboard.");
     }
@@ -53,47 +68,87 @@ export default function DashboardScreen() {
   const timeLeft = active
     ? `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
     : claimReady ? "Ready to claim" : "No active session";
+  const individualRows = Array.isArray(rankings?.individuals)
+    ? rankings.individuals.filter((entry): entry is ApiRecord =>
+        typeof entry === "object" && entry !== null
+      )
+    : [];
+  const globalRank = typeof profile?.id === "string"
+    ? individualRows.find((entry) => entry.id === profile.id)?.rank
+    : undefined;
   return (
     <Screen>
-      <PageHeader title="Your rewards" subtitle="A clear view of your server-tracked community session." />
-      <Notice>
-        Rewards are calculated and recorded on DUYS servers. Your phone does not mine cryptocurrency or generate tokens.
-      </Notice>
-      <Card>
-        <Text variant="eyebrow">{active ? "SESSION ACTIVE" : "SESSION STATUS"}</Text>
-        <Text variant="title">{active ? "Your session is running" : "Ready when you are"}</Text>
-        <Text variant="body">
-          {active
-            ? "The server is tracking your eligible rewards. Your balance updates from verified server activity."
-            : claimReady
-              ? "Your server-tracked session is complete. Claim its reward to update your account balance."
-            : "Start a rewards session to let the server track eligible activity."}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View>
+          <Text variant="caption">Good morning</Text>
+          <Text variant="title">{display(profile?.username, display(profile?.displayName, "DUYS member"))}</Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open stats"
+          onPress={() => router.push("/stats")}
+          style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "#244334", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 }}
+        >
+          {[0, 1, 2, 3].map((dot) => <View key={dot} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#b9f568" }} />)}
+        </Pressable>
+      </View>
+
+      <View style={{ backgroundColor: "#182a82", borderRadius: 26, padding: 22, borderWidth: 1, borderColor: "#2d48a5" }}>
+        <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>CURRENT BALANCE</Text>
+        <Text style={{ color: "#fff", fontSize: 42, lineHeight: 48, fontWeight: "900", marginTop: 8 }}>
+          {display(data?.balance, "0")} DUYS
         </Text>
-        <Button
-          label={busy ? "Updating..." : active ? "Session in progress" : claimReady ? "Claim session reward" : "Start session"}
-          onPress={() => void changeSession(claimReady ? "claim" : "start")}
-          disabled={busy || active}
-        />
-      </Card>
-      <Card>
-        <Text variant="eyebrow">ACCOUNT SNAPSHOT</Text>
-        <Text>DUYS balance · {display(data?.balance, "—")}</Text>
-        <Text>Session status · {display(data?.status, data ? "Inactive" : "Not connected")}</Text>
-        <Text>Time left · {timeLeft}</Text>
-        <Text>Verified balance · {display(data?.verifiedBalance, "—")}</Text>
-        <Text>Mining epoch · {display(data?.epoch, "—")}</Text>
-        <Text>Ad boost · {display(data?.adBoostTokens, "—")} DUYS</Text>
-        <Text>Ad boosts this session · {display(data?.adsWatchedInSession, "0")}</Text>
-      </Card>
-      <Card style={{ flexDirection: "row", gap: 10 }}>
-        <Metric label="Total rewards" value={display(data?.totalRewards, "—")} />
-        <Metric label="Current rate" value={display(data?.ratePerHour, "—")} />
-      </Card>
-      <Card style={{ flexDirection: "row", gap: 10 }}>
-        <Metric label="Sessions claimed" value={display(data?.sessionClaims, "0")} />
-        <Metric label="Tasks completed" value={display(data?.taskCompletions, "0")} />
-        <Metric label="Active miners" value={display(data?.activeMiners, "0")} />
-      </Card>
+        <View style={{ height: 1, backgroundColor: "#ffffff22", marginVertical: 16 }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <View>
+            <Text variant="caption" style={{ color: "#b9c6ff" }}>EARNING RATE</Text>
+            <Text style={{ color: "#b9f568", fontSize: 20, fontWeight: "900" }}>
+              +{display(data?.ratePerHour, "0")} DUYS/h
+            </Text>
+          </View>
+          <Button
+            label={busy ? "Updating..." : active ? timeLeft : claimReady ? "Claim" : "Mine"}
+            onPress={() => void changeSession(claimReady ? "claim" : "start")}
+            disabled={busy || active}
+          />
+        </View>
+      </View>
+
+      <View>
+        <Text variant="title" style={{ marginBottom: 12 }}>Overview</Text>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <Card style={{ flex: 1, backgroundColor: "#173126" }}>
+            <Text variant="eyebrow">TEAM</Text>
+            <Text style={{ fontSize: 30, fontWeight: "900" }}>{display(data?.taskCompletions, "0")}</Text>
+            <Text variant="caption">Tasks completed</Text>
+          </Card>
+          <Card style={{ flex: 1, backgroundColor: "#173126" }}>
+            <Text variant="eyebrow">GLOBAL RANK</Text>
+            <Text style={{ fontSize: 30, fontWeight: "900" }}>{globalRank ? `#${String(globalRank)}` : "-"}</Text>
+            <Text variant="caption">Live leaderboard</Text>
+          </Card>
+        </View>
+      </View>
+
+      <Pressable onPress={() => router.push("/(tabs)/team")} style={{ backgroundColor: "#2747c8", borderRadius: 20, padding: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text variant="eyebrow" style={{ color: "#d8e0ff" }}>Invite friends</Text>
+          <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Grow your team</Text>
+        </View>
+        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: "#2747c8", fontWeight: "900" }}>GO</Text>
+        </View>
+      </Pressable>
+
+      <View>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <Text variant="title">Team</Text>
+          <Pressable onPress={() => router.push("/(tabs)/team")}><Text style={{ color: "#b9f568", fontWeight: "800" }}>View team</Text></Pressable>
+        </View>
+        <Card>
+          <Text variant="caption">Referrals and community activity are updated from server records.</Text>
+        </Card>
+      </View>
       {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
       <Button label="Refresh account" kind="secondary" onPress={() => void refresh()} />
     </Screen>

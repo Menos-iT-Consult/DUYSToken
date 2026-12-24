@@ -22,7 +22,7 @@ export default async function HomePage() {
             verification and claim readiness.
           </p>
           <div className="hero-actions">
-            <Link className="button button-primary" href="/dashboard">Open dashboard <span aria-hidden="true">↗</span></Link>
+            <Link className="button button-primary" href="/dashboard">Open dashboard</Link>
             <Link className="button button-secondary" href="/leaderboards">Explore community</Link>
           </div>
           <p className="hero-footnote">No on-device mining. Sessions and rewards are tracked and verified server-side.</p>
@@ -52,7 +52,7 @@ export default async function HomePage() {
             <h3>Human-reviewed KYC</h3><p>Identity checks support account verification. Automated screening can flag cases, but a human reviewer makes the final decision.</p>
           </article>
           <article className="feature-card">
-            <span className="feature-icon icon-orange">↗</span><span className="card-kicker">03 / COMMUNITY</span>
+            <span className="feature-icon icon-orange">C</span><span className="card-kicker">03 / COMMUNITY</span>
             <h3>Referrals and tasks</h3><p>Referral attribution and administrator-published task rewards are governed by server-side rules.</p>
           </article>
         </div>

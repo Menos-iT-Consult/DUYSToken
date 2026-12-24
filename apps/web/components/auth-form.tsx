@@ -208,7 +208,6 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button className="button button-primary auth-submit" type="submit" disabled={busy}>
           {busy ? "Please wait…" : mode === "login" ? "Sign in" : accountCreated ? "Finish setup" : "Create account"}
-          {!busy && <span aria-hidden="true">↗</span>}
         </button>
       </form>
 

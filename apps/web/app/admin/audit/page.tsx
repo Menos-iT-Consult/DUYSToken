@@ -22,7 +22,7 @@ export default async function AdminAuditPage() {
       <PageIntro eyebrow="Restricted operations" title="Audit history" description="Review administrator actions recorded by the platform." />
       <Panel title="Recent administrative actions" description={`${items.length} most recent records`}>
         {items.length === 0 ? (
-          <EmptyState icon="⌁" title="No audit events" description="Administrator actions will appear here after they are performed." />
+          <EmptyState icon="A" title="No audit events" description="Administrator actions will appear here after they are performed." />
         ) : (
           <div className="detail-list">
             {items.map((item) => (

@@ -79,7 +79,7 @@ export function MiningTaskBoard() {
 
   if (loading) return <p className="task-board-status">Loading tasks…</p>;
   if (needsSignIn) {
-    return <p className="task-board-status">Sign in to view and complete mining tasks. <Link href="/auth?next=/dashboard">Sign in ↗</Link></p>;
+    return <p className="task-board-status">Sign in to view and complete mining tasks. <Link href="/auth?next=/dashboard">Sign in</Link></p>;
   }
   if (tasks.length === 0 && error) {
     return <p className="task-board-status" role="alert">{error} <button className="text-link" type="button" onClick={() => void loadTasks()}>Try again</button></p>;
@@ -101,7 +101,7 @@ export function MiningTaskBoard() {
             <strong>+{task.rewardAmount} DUYS</strong>
           </div>
           <p>{task.description}</p>
-          <a className="text-link" href={task.referenceUrl} target="_blank" rel="noreferrer">Open task reference ↗</a>
+          <a className="text-link" href={task.referenceUrl} target="_blank" rel="noreferrer">Open task reference</a>
           {task.completed ? (
             <span className="kyc-badge kyc-badge-green">Completed</span>
           ) : (
