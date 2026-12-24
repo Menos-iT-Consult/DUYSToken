@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 
 type NavigationItem = {
@@ -37,6 +38,7 @@ export function AppNavigation({
 }) {
   const [open, setOpen] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const syncMode = () => setAdminMode(window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"));
@@ -94,7 +96,13 @@ export function AppNavigation({
         </div>
         <nav className="sidebar-nav">
           {items.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={item.href !== "/" && (pathname === item.href || pathname.startsWith(item.href.split("#")[0])) ? "active" : ""}
+              aria-current={pathname === item.href ? "page" : undefined}
+            >
               <span className="sidebar-icon"><Icon name={item.icon} /></span>
               <span>{item.label}</span>
             </Link>

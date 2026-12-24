@@ -184,7 +184,6 @@ export function AccountMiningDashboard(props: Props) {
       </div>
 
       <div className="metric-grid">
-        <div className="metric-card live-balance-card"><span>Live mining balance</span><strong>{loading ? "…" : `${liveBalance.toFixed(8)} DUYS`}</strong><small>{session?.active ? `Live at ${session.ratePerHour} DUYS/hr` : "Starts when a mining session is active"}</small></div>
         <div className="metric-card"><span>Verified balance</span><strong>{loading ? "…" : verifiedBalance} DUYS</strong><small>Available for configured claim eligibility</small></div>
         <div className="metric-card metric-card-accent"><span>Mining rate</span><strong>{loading ? "…" : session?.ratePerHour} DUYS/hr</strong><small>{session ? `Epoch ${session.epoch} · ${session.epochMultiplier.toFixed(4)}x multiplier` : "Loading effective rate"}</small></div>
         <div className="metric-card"><span>Time left</span><strong>{loading ? "…" : timeLeft || "No active session"}</strong><small>{session?.active ? "Live server-session countdown" : session?.availableToClaim ? "Session reward ready" : `Configured for ${props.sessionDurationHours ?? 24} hours`}</small></div>

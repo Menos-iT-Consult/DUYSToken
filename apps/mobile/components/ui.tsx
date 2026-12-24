@@ -13,16 +13,16 @@ import {
 } from "react-native";
 
 export const colors = {
-  background: "#071611",
-  surface: "#10231b",
-  surfaceRaised: "#173126",
-  border: "#244334",
-  text: "#f2f8f3",
-  muted: "#a3b8aa",
-  accent: "#b9f568",
-  accentText: "#12210c",
-  danger: "#ff9b91",
-  info: "#d8eacb"
+  background: "#f7f8fc",
+  surface: "#ffffff",
+  surfaceRaised: "#eef1f8",
+  border: "#e7e9f2",
+  text: "#15182b",
+  muted: "#74798d",
+  accent: "#2747c8",
+  accentText: "#ffffff",
+  danger: "#c64d56",
+  info: "#60677c"
 };
 
 type TextProps = PropsWithChildren<{
@@ -75,8 +75,8 @@ export function Card({
 export function Notice({ children }: PropsWithChildren) {
   return (
     <View style={{
-      backgroundColor: "#1d3320",
-      borderColor: "#456039",
+      backgroundColor: "#eef1fb",
+      borderColor: "#dfe4f5",
       borderWidth: 1,
       borderRadius: 14,
       padding: 14

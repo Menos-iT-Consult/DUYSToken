@@ -1,13 +1,13 @@
 :root {
   color-scheme: light;
-  --ink: #1d2030;
-  --muted: #73778a;
-  --line: #e8e8ed;
-  --paper: #fbfbfd;
-  --purple: #7658f5;
-  --purple-dark: #6142df;
-  --mint: #a4f1cf;
-  --dark: #202132;
+  --ink: #15182b;
+  --muted: #74798d;
+  --line: #e7e9f2;
+  --paper: #f7f8fc;
+  --purple: #2747c8;
+  --purple-dark: #1f3da9;
+  --mint: #b9f568;
+  --dark: #15182b;
 }
 
 * { box-sizing: border-box; }
@@ -15,13 +15,14 @@ html { background: var(--paper); scroll-behavior: smooth; overflow-x: hidden; ov
 body { margin: 0; overflow-x: hidden; max-width: 100vw; color: var(--ink); font-family: "DM Sans", sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
-.app-layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
-.app-main { min-width: 0; width: min(100%, 1240px); margin: 0 auto; padding: 0 38px; }
-.app-sidebar { position: sticky; top: 0; z-index: 30; display: flex; height: 100vh; flex-direction: column; padding: 22px 16px; border-right: 1px solid var(--line); background: #fff; }
+.app-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+.app-main { min-width: 0; width: min(100%, 1180px); margin: 0 auto; padding: 0 32px; }
+.app-sidebar { position: sticky; top: 0; z-index: 30; display: flex; height: 100vh; flex-direction: column; padding: 20px 14px; border-right: 1px solid var(--line); background: #fff; }
 .sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 7px 21px; }
 .sidebar-nav { display: grid; gap: 5px; }
-.sidebar-nav a { display: flex; min-height: 46px; align-items: center; gap: 12px; padding: 0 12px; border-radius: 11px; color: #74778a; font-size: 12px; font-weight: 700; transition: background .18s ease, color .18s ease; }
-.sidebar-nav a:hover { color: var(--purple); background: #f6f4ff; }
+.sidebar-nav a { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 0 12px; border-radius: 10px; color: #74798d; font-size: 12px; font-weight: 700; transition: background .18s ease, color .18s ease; }
+.sidebar-nav a:hover { color: var(--purple); background: #eef1fb; }
+.sidebar-nav a.active { color: var(--purple); background: #eef1fb; }
 .sidebar-icon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; color: inherit; background: #f4f3f8; }
 .sidebar-icon svg { width: 16px; height: 16px; }
 .sidebar-account { margin-top: auto; padding: 12px 7px 0; border-top: 1px solid var(--line); }
@@ -115,7 +116,7 @@ button, input { font: inherit; }
 #about, #how-it-works, #project-details, #project-status { scroll-margin-top: 24px; }
 .project-details { padding-top: 5px; }
 
-.page-stack { display: flex; flex-direction: column; gap: 24px; padding-top: 52px; }
+.page-stack { display: flex; flex-direction: column; gap: 18px; padding: 32px 0 54px; }
 .page-intro { max-width: 760px; padding-bottom: 2px; }
 .stats-menu-link { position: absolute; right: 0; top: 18px; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: 22px; color: #74778a; letter-spacing: 2px; }
 .page-intro { position: relative; }
@@ -123,8 +124,8 @@ button, input { font: inherit; }
 .page-intro > p { max-width: 660px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
 .account-state { display: inline-flex; align-items: center; gap: 9px; margin-top: 17px; color: #777a8a; font-size: 11px; font-weight: 600; }
 .account-state .status-indicator { background: #d3a25d; }
-.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.metric-card, .panel { border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.metric-card, .panel { border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(27, 32, 66, .035); }
 .metric-card-accent { border-color: #ddd6ff; background: linear-gradient(135deg, #fff 20%, #f7f5ff 100%); }
 .live-balance-card { min-height: 160px; border-color: #2d48a5; color: #fff; background: linear-gradient(145deg, #182a82, #2442a8); box-shadow: 0 18px 45px #182a8226; }
 .live-balance-card > span, .live-balance-card small { color: #cbd6ff; }

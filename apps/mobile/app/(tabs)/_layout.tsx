@@ -45,11 +45,11 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
-          backgroundColor: colors.surface,
+          backgroundColor: "#ffffff",
           borderTopColor: colors.border,
-          height: 66,
-          paddingBottom: 8,
-          paddingTop: 7
+          height: 72,
+          paddingBottom: 10,
+          paddingTop: 8
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
         tabBarIcon: ({ color }) => (

@@ -76,6 +76,12 @@ export default function DashboardScreen() {
   const globalRank = typeof profile?.id === "string"
     ? individualRows.find((entry) => entry.id === profile.id)?.rank
     : undefined;
+  const liveBalance =
+    active && typeof data?.balance === "string" && typeof data?.sessionStartedAt === "string"
+      ? Number(data.balance) +
+        Number(display(data.ratePerHour, "0")) *
+        Math.max(0, now - new Date(data.sessionStartedAt).getTime()) / (60 * 60 * 1000)
+      : typeof data?.balance === "string" ? Number(data.balance) : 0;
   return (
     <Screen>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -96,7 +102,7 @@ export default function DashboardScreen() {
       <View style={{ backgroundColor: "#182a82", borderRadius: 26, padding: 22, borderWidth: 1, borderColor: "#2d48a5" }}>
         <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>CURRENT BALANCE</Text>
         <Text style={{ color: "#fff", fontSize: 42, lineHeight: 48, fontWeight: "900", marginTop: 8 }}>
-          {display(data?.balance, "0")} DUYS
+          {liveBalance.toFixed(8)} DUYS
         </Text>
         <View style={{ height: 1, backgroundColor: "#ffffff22", marginVertical: 16 }} />
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
@@ -130,7 +136,7 @@ export default function DashboardScreen() {
         </View>
       </View>
 
-      <Pressable onPress={() => router.push("/(tabs)/team")} style={{ backgroundColor: "#2747c8", borderRadius: 20, padding: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <Pressable onPress={() => router.push("/(tabs)/team")} style={{ backgroundColor: "#2747c8", borderRadius: 18, padding: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <View style={{ flex: 1, gap: 5 }}>
           <Text variant="eyebrow" style={{ color: "#d8e0ff" }}>Invite friends</Text>
           <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Grow your team</Text>
