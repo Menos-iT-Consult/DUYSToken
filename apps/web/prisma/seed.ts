@@ -69,6 +69,7 @@ async function main() {
       email,
       passwordHash,
       referralCode: "DUYSADMIN",
+      username: "DUYSADMIN",
       displayName: "DUYS Super Admin",
       role: "SUPER_ADMIN",
       kycStatus: "APPROVED"

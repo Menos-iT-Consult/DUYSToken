@@ -7,6 +7,28 @@ import { getEffectiveRates } from "@duys/shared";
 export async function GET(request: Request) {
   try {
     const user = await requireUser(request);
+    if (user.role === "SUPER_ADMIN") {
+      return Response.json({
+        active: false,
+        availableToClaim: false,
+        status: "INACTIVE",
+        balance: "0",
+        verifiedBalance: "0",
+        totalRewards: "0",
+        ratePerHour: "0",
+        adBoostTokens: "0",
+        epoch: 0,
+        epochMultiplier: 1,
+        adsWatchedInSession: 0,
+        activeMiners: 0,
+        sessionClaims: 0,
+        taskCompletions: 0,
+        adViews: 0,
+        sessionStartedAt: null,
+        endsAt: null,
+        miningEnabled: false
+      });
+    }
     const config = await getSystemConfig();
     const values = config as unknown as Record<string, unknown>;
     const threshold = requiredConfigValue(values, "halving_threshold_tokens", (value): value is number =>

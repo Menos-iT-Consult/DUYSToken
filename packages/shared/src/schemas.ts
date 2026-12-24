@@ -4,6 +4,7 @@ export const isoCountryCodeSchema = z.string().regex(/^[A-Z]{2}$/);
 
 export const onboardingSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
+  username: z.string().trim().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/),
   countryCode: isoCountryCodeSchema,
   referralCode: z.string().trim().optional()
 });

@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { ApiError, getApplicationOrigin, jsonError } from "@/lib/api";
 
 const COOKIE_PATH = "/api/auth/google";
-const COOKIE_NAMES = ["duys_google_state", "duys_google_nonce", "duys_google_verifier", "duys_google_next"];
+const COOKIE_NAMES = ["duys_google_state", "duys_google_nonce", "duys_google_verifier", "duys_google_next", "duys_google_ref"];
 
 function cookie(name: string, value: string) {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
@@ -47,6 +47,11 @@ export async function GET(request: Request) {
     response.headers.append(
       "Set-Cookie",
       cookie(COOKIE_NAMES[3], safeNextPath(new URL(request.url).searchParams.get("next")))
+    );
+    const referral = new URL(request.url).searchParams.get("ref");
+    response.headers.append(
+      "Set-Cookie",
+      cookie(COOKIE_NAMES[4], referral?.trim().toUpperCase().slice(0, 40) ?? "")
     );
     response.headers.set("Cache-Control", "no-store");
     return response;

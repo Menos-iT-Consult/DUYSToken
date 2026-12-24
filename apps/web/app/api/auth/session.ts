@@ -6,6 +6,7 @@ type SessionUser = {
   id: string;
   email: string;
   displayName: string | null;
+  username?: string | null;
   countryCode?: string | null;
 };
 

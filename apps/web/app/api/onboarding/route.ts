@@ -10,6 +10,16 @@ export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
     const input = onboardingSchema.parse(await readJson(request));
+    const username = input.username.toUpperCase();
+    if (await prisma.user.findFirst({
+      where: {
+        id: { not: user.id },
+        OR: [{ username }, { referralCode: username }]
+      },
+      select: { id: true }
+    })) {
+      throw new ApiError(409, "That username is already in use", "username_in_use");
+    }
     if (!ISO_COUNTRIES.some((country) => country.code === input.countryCode)) {
       throw new ApiError(400, "Country is not supported", "unsupported_country");
     }
@@ -64,6 +74,8 @@ export async function POST(request: Request) {
         where: { id: current.id },
         data: {
           displayName: input.displayName,
+          username,
+          referralCode: username,
           countryCode: input.countryCode,
           countryLockedAt: countryPolicy === "LOCK_AFTER_ONBOARDING" ? new Date() : null,
           referralVisibility: config.referral_visibility_default === "ANONYMOUS" ? "ANONYMOUS" : "SHOW_MINED",

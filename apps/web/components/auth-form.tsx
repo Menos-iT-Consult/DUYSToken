@@ -13,6 +13,7 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [countryCode, setCountryCode] = useState("");
   const [referralCode, setReferralCode] = useState("");
   const [error, setError] = useState("");
@@ -43,6 +44,8 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
           const body = await response.json();
           if (!response.ok) throw new Error(body?.error?.message ?? "Could not load your account.");
           setDisplayName(body.user.displayName ?? "");
+          setUsername(body.user.username ?? "");
+          setUsername(body.user.username ?? "");
           setEmail(body.user.email);
         })
         .catch((loadError) => {
@@ -58,6 +61,10 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
       setError("Choose a country from the search suggestions.");
       return;
     }
+    if (mode === "signup" && !/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(username)) {
+      setError("Username must be 3-40 characters and use only letters, numbers, underscores or hyphens.");
+      return;
+    }
     setBusy(true);
 
     try {
@@ -66,7 +73,7 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
           const response = await fetch("/api/auth/signup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password })
+            body: JSON.stringify({ email, username, password })
           });
           const body = await response.json();
           if (!response.ok) {
@@ -80,6 +87,7 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             displayName,
+            username,
             countryCode,
             ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {})
           })
@@ -103,6 +111,7 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
           setAccountCreated(true);
           setNeedsOnboarding(true);
           setDisplayName(body.user.displayName ?? "");
+          setUsername(body.user.username ?? "");
           setEmail(body.user.email);
           return;
         }
@@ -145,6 +154,18 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
             <label>
               Display name
               <input autoComplete="name" required maxLength={80} minLength={2} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
+            </label>
+            <label>
+              Username
+              <input
+                autoComplete="username"
+                required
+                maxLength={40}
+                minLength={3}
+                pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,39}"
+                value={username}
+                onChange={(event) => setUsername(event.target.value.replace(/\s/g, ""))}
+              />
             </label>
             <label>
               Country
@@ -194,7 +215,7 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
       {googleEnabled && !needsOnboarding && (
         <div className="google-signin">
           <span className="auth-divider">or</span>
-          <a className="button button-secondary" href={`/api/auth/google/start?next=${encodeURIComponent(nextPath)}`}>
+          <a className="button button-secondary" href={`/api/auth/google/start?next=${encodeURIComponent(nextPath)}${referralCode ? `&ref=${encodeURIComponent(referralCode)}` : ""}`}>
             <span className="google-mark" aria-hidden="true">G</span>
             Continue with Google
           </a>

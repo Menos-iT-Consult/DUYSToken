@@ -5,7 +5,7 @@ import { createSessionCookie } from "../../session";
 import { findOrCreateGoogleUser, verifyGoogleIdToken } from "@/lib/google-auth";
 
 const COOKIE_PATH = "/api/auth/google";
-const COOKIE_NAMES = ["duys_google_state", "duys_google_nonce", "duys_google_verifier", "duys_google_next"];
+const COOKIE_NAMES = ["duys_google_state", "duys_google_nonce", "duys_google_verifier", "duys_google_next", "duys_google_ref"];
 
 function clearCookies(response: Response) {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
@@ -42,6 +42,7 @@ export async function GET(request: Request) {
     const nonce = cookieStore.get(COOKIE_NAMES[1])?.value;
     const verifier = cookieStore.get(COOKIE_NAMES[2])?.value;
     const nextPath = safeNextPath(cookieStore.get(COOKIE_NAMES[3])?.value);
+    const referralCode = cookieStore.get(COOKIE_NAMES[4])?.value?.trim();
     const state = url.searchParams.get("state");
     const code = url.searchParams.get("code");
     if (!expectedState || !state || state !== expectedState || !nonce || !verifier || !code) {
@@ -67,7 +68,7 @@ export async function GET(request: Request) {
     const user = await findOrCreateGoogleUser(identity);
     const destination = user.countryCode
       ? nextPath
-      : `/auth?google_setup=1&next=${encodeURIComponent(nextPath)}`;
+      : `/auth?google_setup=1&next=${encodeURIComponent(nextPath)}${referralCode ? `&ref=${encodeURIComponent(referralCode)}` : ""}`;
     const response = Response.redirect(new URL(destination, origin), 303);
     response.headers.append("Set-Cookie", await createSessionCookie(user));
     clearCookies(response);

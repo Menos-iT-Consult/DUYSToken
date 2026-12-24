@@ -13,14 +13,14 @@ export async function GET() {
 
     const [users, countryRows] = await Promise.all([
       prisma.user.findMany({
-        where: { isBanned: false },
+        where: { isBanned: false, role: { not: "SUPER_ADMIN" } },
         orderBy: [{ totalMined: "desc" }, { id: "asc" }],
         take: limit,
-        select: { id: true, displayName: true, countryCode: true, totalMined: true, verifiedBalance: true }
+        select: { id: true, username: true, displayName: true, countryCode: true, totalMined: true, verifiedBalance: true }
       }),
       prisma.user.groupBy({
         by: ["countryCode"],
-        where: { isBanned: false, countryCode: { not: null } },
+        where: { isBanned: false, role: { not: "SUPER_ADMIN" }, countryCode: { not: null } },
         _sum: { totalMined: true },
         _avg: { totalMined: true },
         _count: { _all: true }
@@ -47,7 +47,7 @@ export async function GET() {
       individuals: users.map((entry, index) => ({
         rank: index + 1,
         id: entry.id,
-        displayName: entry.displayName ?? "Anonymous",
+        displayName: entry.username ?? entry.displayName ?? "Anonymous",
         countryCode: entry.countryCode,
         totalMined: entry.totalMined.toFixed(8),
         verifiedBalance: entry.verifiedBalance.toFixed(8)

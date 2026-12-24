@@ -44,11 +44,11 @@ export default async function HomePage() {
         </div>
         <div className="feature-grid">
           <article className="feature-card">
-            <span className="feature-icon icon-purple">◈</span><span className="card-kicker">01 / SERVER TRACKING</span>
+            <span className="feature-icon icon-purple">D</span><span className="card-kicker">01 / SERVER TRACKING</span>
             <h3>Rewards dashboard</h3><p>Account activity and reward balances are read from server records, not generated on your device.</p>
           </article>
           <article className="feature-card">
-            <span className="feature-icon icon-green">◎</span><span className="card-kicker">02 / IDENTITY REVIEW</span>
+            <span className="feature-icon icon-green">K</span><span className="card-kicker">02 / IDENTITY REVIEW</span>
             <h3>Human-reviewed KYC</h3><p>Identity checks support account verification. Automated screening can flag cases, but a human reviewer makes the final decision.</p>
           </article>
           <article className="feature-card">

@@ -9,6 +9,9 @@ import { decimalString, lockRewardLedger, lockUser } from "@/lib/transactions";
 export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
+    if (user.role === "SUPER_ADMIN") {
+      throw new ApiError(403, "Super administrators cannot run mining sessions", "admin_mining_disabled");
+    }
     const { idempotencyKey } = miningIdempotencySchema.parse(await readJson(request));
     const config = await getSystemConfig();
     const threshold = requiredConfigValue(

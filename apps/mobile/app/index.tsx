@@ -35,6 +35,7 @@ export default function AuthScreen() {
   const [displayName, setDisplayName] = useState("");
   const [countryCode, setCountryCode] = useState<string>("US");
   const [referralCode, setReferralCode] = useState("");
+  const [username, setUsername] = useState("");
   const searchParams = useLocalSearchParams<{ ref?: string | string[] }>();
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [error, setError] = useState("");
@@ -52,7 +53,9 @@ export default function AuthScreen() {
 
   useEffect(() => {
     const referralParam = Array.isArray(searchParams.ref) ? searchParams.ref[0] : searchParams.ref;
-    if (referralParam) setReferralCode(referralParam.trim().toUpperCase());
+    if (referralParam) {
+      setReferralCode(referralParam.trim().toUpperCase());
+    }
   }, [searchParams.ref]);
 
   useEffect(() => {
@@ -66,6 +69,7 @@ export default function AuthScreen() {
         } else if (user) {
           setDisplayName(typeof user.displayName === "string" ? user.displayName : "");
           setEmail(typeof user.email === "string" ? user.email : "");
+          setUsername(typeof user.username === "string" ? user.username : "");
           setNeedsOnboarding(true);
         }
       })
@@ -96,6 +100,7 @@ export default function AuthScreen() {
         }
         setDisplayName(typeof user?.displayName === "string" ? user.displayName : "");
         setEmail(typeof user?.email === "string" ? user.email : "");
+        setUsername(typeof user?.username === "string" ? user.username : "");
         setNeedsOnboarding(true);
       })
       .catch((requestError) => {
@@ -108,8 +113,14 @@ export default function AuthScreen() {
   }, [googleResponse]);
 
   async function finishOnboarding() {
+    const normalizedUsername = username.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(normalizedUsername)) {
+      setError("Username must be 3-40 characters and use only letters, numbers, underscores or hyphens.");
+      return;
+    }
     const parsed = onboardingSchema.safeParse({
       displayName,
+      username: normalizedUsername,
       countryCode,
       referralCode: referralCode.trim() || undefined
     });
@@ -123,6 +134,10 @@ export default function AuthScreen() {
 
   async function submit() {
     setError("");
+    if (mode === "signup" && !/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(username.trim().toUpperCase())) {
+      setError("Username must be 3-40 characters and use only letters, numbers, underscores or hyphens.");
+      return;
+    }
     if (!needsOnboarding && mode === "signup" && password.length < 8) {
       setError("Choose a password with at least 8 characters.");
       return;
@@ -135,7 +150,7 @@ export default function AuthScreen() {
       }
 
       const result = mode === "signup"
-        ? await api.signup(email, password)
+        ? await api.signup(email, password, username)
         : await api.login(email, password);
       const user = accountUser(result);
 
@@ -143,6 +158,7 @@ export default function AuthScreen() {
         setNeedsOnboarding(true);
         setDisplayName(typeof user?.displayName === "string" ? user.displayName : displayName);
         setEmail(typeof user?.email === "string" ? user.email : email);
+        setUsername(typeof user?.username === "string" ? user.username : username);
         if (mode === "signup") await finishOnboarding();
         return;
       }
@@ -187,6 +203,7 @@ export default function AuthScreen() {
         <>
           <Notice>Your account is signed in. Complete your profile to continue.</Notice>
           <Field label="Display name" value={displayName} onChangeText={setDisplayName} autoCapitalize="words" maxLength={80} />
+          <Field label="Username" value={username} onChangeText={(value) => setUsername(value.replace(/\s/g, ""))} autoCapitalize="none" maxLength={40} />
           <SelectField
             label="Country"
             value={countryCode}
@@ -200,6 +217,7 @@ export default function AuthScreen() {
           {mode === "signup" && (
             <>
               <Field label="Display name" value={displayName} onChangeText={setDisplayName} autoCapitalize="words" maxLength={80} />
+              <Field label="Username" value={username} onChangeText={(value) => setUsername(value.replace(/\s/g, ""))} autoCapitalize="none" maxLength={40} />
               <SelectField
                 label="Country"
                 value={countryCode}

@@ -292,7 +292,7 @@ function UploadRow({
 }) {
   return (
     <label className="kyc-upload-row">
-      <span className="kyc-upload-icon" aria-hidden="true">{uploaded ? "✓" : "＋"}</span>
+      <span className="kyc-upload-icon" aria-hidden="true">{uploaded ? "OK" : "+"}</span>
       <span className="kyc-upload-label"><strong>{label}</strong><small>{uploaded ? "Uploaded securely" : "JPEG, PNG, or WebP"}</small></span>
       <span className="button button-small button-secondary">{busy ? "Uploading…" : uploaded ? "Uploaded" : "Choose"}</span>
       <input

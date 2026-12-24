@@ -192,7 +192,9 @@ export function PasswordField({
             justifyContent: "center"
           }}
         >
-          <NativeText style={{ color: colors.muted, fontSize: 20 }}>{visible ? "◉̸" : "◉"}</NativeText>
+          <NativeText style={{ color: colors.muted, fontSize: 12, fontWeight: "800" }}>
+            {visible ? "Hide" : "Show"}
+          </NativeText>
         </Pressable>
       </View>
     </View>

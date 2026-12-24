@@ -20,10 +20,10 @@ export async function GET(request: Request) {
     });
     const owner = await prisma.user.findUniqueOrThrow({
       where: { id: user.id },
-      select: { referralCode: true, referralVisibility: true }
+      select: { username: true, referralCode: true, referralVisibility: true }
     });
     return Response.json({
-      referralCode: owner.referralCode,
+      referralCode: owner.username ?? owner.referralCode,
       visibility: owner.referralVisibility,
       referrals: referrals.map((referral) => ({
         id: referral.id,

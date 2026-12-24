@@ -185,9 +185,9 @@ export function AccountMiningDashboard(props: Props) {
         </Panel>
         <Panel title="Next steps" description="Complete the actions required by the platform.">
           <div className="next-step-list">
-            <a href="/kyc"><span className="step-icon">◎</span><span><strong>Complete KYC</strong><small>Required for verified balances in configured claims</small></span><b>↗</b></a>
-            <a href="/referrals"><span className="step-icon">＋</span><span><strong>Share your referral</strong><small>Bring others into your community</small></span><b>↗</b></a>
-            <a href="/claim"><span className="step-icon">↗</span><span><strong>Check claims</strong><small>View current wallet and claim requirements</small></span><b>↗</b></a>
+            <a href="/kyc"><span className="step-icon">K</span><span><strong>Complete KYC</strong><small>Required for verified balances in configured claims</small></span><b></b></a>
+            <a href="/referrals"><span className="step-icon">R</span><span><strong>Share your referral</strong><small>Bring others into your community</small></span><b></b></a>
+            <a href="/claim"><span className="step-icon">C</span><span><strong>Check claims</strong><small>View current wallet and claim requirements</small></span><b></b></a>
           </div>
         </Panel>
       </div>
@@ -200,7 +200,7 @@ export function AccountMiningDashboard(props: Props) {
 
       {Number(totalRewards) === 0 && (
         <Panel title="Recent account activity" description="Your reward and task history will appear as you participate.">
-          <EmptyState icon="◷" title="No activity yet" description="Start a mining session or complete an open community task." />
+          <EmptyState icon="A" title="No activity yet" description="Start a mining session or complete an open community task." />
         </Panel>
       )}
       <RewardsDisclosure />

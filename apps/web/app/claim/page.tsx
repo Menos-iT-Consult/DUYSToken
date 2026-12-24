@@ -25,7 +25,7 @@ export default async function ClaimPage() {
     <div className="page-stack">
       <PageIntro eyebrow="Claim center" title="Know where you stand." description="Claim availability and eligibility are evaluated by the server. Review current platform requirements here; personal readiness is shown only in an authenticated account." />
       <div className={`claim-state ${claimsEnabled ? "claim-state-ready" : ""}`}>
-        <span className="claim-state-icon">{claimsEnabled ? "↗" : "◷"}</span>
+        <span className="claim-state-icon">{claimsEnabled ? "C" : "!"}</span>
         <div><span className="eyebrow">On-chain claim window</span><h2>{claimsEnabled ? "Claims are enabled by configuration" : claimEnabledValue === false ? "Claims are not currently available" : "Claim status is not available"}</h2><p>{claimsEnabled ? "Enabling claims does not confirm that an individual account is eligible. Sign in to check the server-verified status." : "This companion view will reflect the server setting when it is available. It cannot activate or submit a claim."}</p></div>
       </div>
       <div className="content-grid">
@@ -40,8 +40,8 @@ export default async function ClaimPage() {
         </Panel>
         <Panel title="Get claim-ready" description="These steps do not guarantee eligibility or payout.">
           <div className="next-step-list">
-            <Link href="/dashboard"><span className="step-icon">◈</span><span><strong>Connect your account</strong><small>Check your personal server-side status</small></span><b>↗</b></Link>
-            <Link href="/kyc"><span className="step-icon">◎</span><span><strong>Review identity verification</strong><small>Learn about KYC requirements</small></span><b>↗</b></Link>
+            <Link href="/dashboard"><span className="step-icon">D</span><span><strong>Connect your account</strong><small>Check your personal server-side status</small></span><b></b></Link>
+            <Link href="/kyc"><span className="step-icon">K</span><span><strong>Review identity verification</strong><small>Learn about KYC requirements</small></span><b></b></Link>
           </div>
         </Panel>
       </div>

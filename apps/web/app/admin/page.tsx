@@ -12,11 +12,11 @@ export default async function AdminPage() {
   if (user.role !== "SUPER_ADMIN" && user.role !== "OPS_MODERATOR") redirect("/dashboard");
 
   const adminSections = [
-    ...(user.role === "SUPER_ADMIN" ? [{ icon: "⚙", title: "Platform settings", description: "Manage runtime configuration and platform gates.", href: "/admin/settings", actionLabel: "Manage platform settings ↗" }] : []),
-    { icon: "◎", title: "KYC review queue", description: "Review identity verification submissions and decisions.", href: "/admin/kyc", actionLabel: "Open review queue ↗" },
-    ...(user.role === "SUPER_ADMIN" ? [{ icon: "≋", title: "Mining tasks", description: "Create social tasks and configure their DUYS rewards.", href: "/admin/tasks", actionLabel: "Manage tasks ↗" }] : []),
-    { icon: "◷", title: "Claims and activity", description: "Monitor claim records and account claim status.", href: "/admin/claims", actionLabel: "Open claims monitor ↗" },
-    { icon: "⌁", title: "Audit history", description: "Inspect administrator actions and configuration changes.", href: "/admin/audit", actionLabel: "Open audit history ↗" }
+    ...(user.role === "SUPER_ADMIN" ? [{ icon: "P", title: "Platform settings", description: "Manage runtime configuration and platform gates.", href: "/admin/settings", actionLabel: "Manage platform settings" }] : []),
+    { icon: "K", title: "KYC review queue", description: "Review identity verification submissions and decisions.", href: "/admin/kyc", actionLabel: "Open review queue" },
+    ...(user.role === "SUPER_ADMIN" ? [{ icon: "T", title: "Mining tasks", description: "Create social tasks and configure their DUYS rewards.", href: "/admin/tasks", actionLabel: "Manage tasks" }] : []),
+    { icon: "C", title: "Claims and activity", description: "Monitor claim records and account claim status.", href: "/admin/claims", actionLabel: "Open claims monitor" },
+    { icon: "A", title: "Audit history", description: "Inspect administrator actions and configuration changes.", href: "/admin/audit", actionLabel: "Open audit history" }
   ];
 
   return (

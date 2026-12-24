@@ -79,8 +79,8 @@ async function authenticate(path: string, body: unknown) {
 export const api = {
   health: () => request<ApiRecord>("/api/health"),
   currentUser: () => request<ApiRecord>("/api/auth/me"),
-  signup: (email: string, password: string) =>
-    authenticate("/api/auth/signup", { email, password }),
+  signup: (email: string, password: string, username: string) =>
+    authenticate("/api/auth/signup", { email, password, username }),
   login: (email: string, password: string) =>
     authenticate("/api/auth/login", { email, password }),
   googleSignIn: (idToken: string) => authenticate("/api/auth/google", { idToken }),

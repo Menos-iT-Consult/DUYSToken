@@ -71,7 +71,7 @@ export async function findOrCreateGoogleUser(identity: GoogleIdentity) {
       return tx.user.update({
         where: { id: byEmail.id },
         data: { oauthProvider: "GOOGLE", oauthSubject: identity.subject },
-        select: { id: true, email: true, displayName: true, countryCode: true, isBanned: true }
+        select: { id: true, email: true, username: true, displayName: true, countryCode: true, isBanned: true }
       });
     }
 
@@ -79,11 +79,12 @@ export async function findOrCreateGoogleUser(identity: GoogleIdentity) {
       data: {
         email: identity.email,
         displayName: identity.displayName,
+        username: null,
         oauthProvider: "GOOGLE",
         oauthSubject: identity.subject,
         referralCode: randomBytes(8).toString("hex").toUpperCase()
       },
-      select: { id: true, email: true, displayName: true, countryCode: true, isBanned: true }
+      select: { id: true, email: true, username: true, displayName: true, countryCode: true, isBanned: true }
     });
   }, { isolationLevel: "Serializable" });
 
@@ -94,6 +95,7 @@ export async function findOrCreateGoogleUser(identity: GoogleIdentity) {
     id: user.id,
     email: user.email,
     displayName: user.displayName,
+    username: user.username,
     countryCode: user.countryCode
   };
 }

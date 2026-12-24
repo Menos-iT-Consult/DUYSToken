@@ -18,6 +18,7 @@ export async function POST(request: Request) {
         id: true,
         email: true,
         displayName: true,
+        username: true,
         countryCode: true,
         passwordHash: true,
         isBanned: true
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     }
 
     return createSessionResponse(
-      { id: user.id, email: user.email, displayName: user.displayName, countryCode: user.countryCode },
+      { id: user.id, email: user.email, displayName: user.displayName, username: user.username, countryCode: user.countryCode },
       200,
       request.headers.get("x-duys-client") === "mobile"
     );

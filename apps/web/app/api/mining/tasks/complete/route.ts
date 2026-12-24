@@ -15,6 +15,9 @@ import { lockRewardLedger, lockUser } from "@/lib/transactions";
 export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
+    if (user.role === "SUPER_ADMIN") {
+      throw new ApiError(403, "Super administrators cannot earn mining rewards", "admin_mining_disabled");
+    }
     const input = miningTaskCompletionSchema.parse(await readJson(request));
     const submittedUrl = normalizeMiningTaskUrl(input.verificationUrl);
     const maintenanceMode = requiredConfigValue(
