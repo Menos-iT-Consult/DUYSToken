@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
 import { Button, Card, Metric, Notice, PageHeader, Screen, Text } from "../../components/ui";
@@ -85,9 +85,17 @@ export default function DashboardScreen() {
   return (
     <Screen>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <View>
-          <Text variant="caption">Good morning</Text>
-          <Text variant="title">{display(profile?.username, display(profile?.displayName, "DUYS member"))}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <Image
+            source={typeof profile?.profilePhotoKey === "string"
+              ? { uri: `${(process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}/api/profile/photo/${String(profile.id)}` }
+              : { uri: `${(process.env.EXPO_PUBLIC_WEB_URL ?? "").replace(/\/+$/, "")}/avatar-placeholder.svg` }}
+            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "#eef1f8" }}
+          />
+          <View>
+            <Text variant="caption">Good morning</Text>
+            <Text variant="title">{display(profile?.username, display(profile?.displayName, "DUYS member"))}</Text>
+          </View>
         </View>
         <Pressable
           accessibilityRole="button"

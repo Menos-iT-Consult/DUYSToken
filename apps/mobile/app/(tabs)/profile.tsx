@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Image, Linking, View } from "react-native";
+import { Image, Linking } from "react-native";
 import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Notice, PageHeader, Screen, Text } from "../../components/ui";
+import { Button, Card, Field, Notice, PageHeader, Screen, Text } from "../../components/ui";
 
 const webUrl = process.env.EXPO_PUBLIC_WEB_URL;
 
@@ -18,7 +18,9 @@ function display(data: ApiRecord | null, key: string) {
 export default function ProfileScreen() {
   const [data, setData] = useState<ApiRecord | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
+  const [walletAddress, setWalletAddress] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -28,6 +30,7 @@ export default function ProfileScreen() {
         throw new Error("The server returned an invalid profile.");
       }
       setData(response.user);
+      if (typeof response.user.walletAddress === "string") setWalletAddress(response.user.walletAddress);
       setError("");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not load your profile.");
@@ -57,6 +60,23 @@ export default function ProfileScreen() {
     } catch (signOutError) {
       setError(signOutError instanceof Error ? signOutError.message : "Could not sign out.");
     }
+
+    async function submitWallet() {
+      setLoading(true);
+      setError("");
+      setNotice("");
+      try {
+        const result = await api.submitWallet(walletAddress.trim());
+        await refresh();
+        setError("");
+        const network = typeof result.network === "string" ? result.network : "BEP-20 / ERC-20";
+        setNotice(`Wallet submitted for admin review. Detected network: ${network}`);
+      } catch (walletError) {
+        setError(walletError instanceof Error ? walletError.message : "Could not submit wallet.");
+      } finally {
+        setLoading(false);
+      }
+    }
   }
 
   return (
@@ -64,12 +84,12 @@ export default function ProfileScreen() {
       <PageHeader title="Your profile" subtitle="Manage your account and identity verification." />
       <Card>
         <Text variant="eyebrow">ACCOUNT</Text>
-        {typeof data?.profilePhotoKey === "string" && (
-          <Image
-            source={{ uri: `${(process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}/api/profile/photo/${String(data.id)}` }}
-            style={{ width: 96, height: 96, borderRadius: 48, alignSelf: "center", marginBottom: 8 }}
-          />
-        )}
+        <Image
+          source={typeof data?.profilePhotoKey === "string"
+            ? { uri: `${(process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}/api/profile/photo/${String(data.id)}` }
+            : { uri: `${(process.env.EXPO_PUBLIC_WEB_URL ?? "").replace(/\/+$/, "")}/avatar-placeholder.svg` }}
+          style={{ width: 96, height: 96, borderRadius: 48, alignSelf: "center", marginBottom: 8, backgroundColor: "#eef1f8" }}
+        />
         <Text>Display name · {display(data, "displayName")}</Text>
         <Text>Username · {display(data, "username")}</Text>
         <Text>Country · {display(data, "countryCode")}</Text>
@@ -82,6 +102,21 @@ export default function ProfileScreen() {
           Submit your ID and selfie through the private DUYS web portal. Automated screening is optional and a human reviewer makes every final decision.
         </Text>
         <Button label="Open secure KYC portal" onPress={() => void openPortal("/kyc")} disabled={!webUrl} />
+      </Card>
+      <Card>
+        <Text variant="eyebrow">WALLET</Text>
+        <Field
+          label="Ethereum-compatible wallet address"
+          value={walletAddress}
+          onChangeText={setWalletAddress}
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={42}
+          placeholder="0x..."
+        />
+        <Text variant="caption">BEP-20 and ERC-20 share the same 0x address format. Submitted wallets remain pending admin review.</Text>
+        <Button label={loading ? "Submitting..." : "Submit wallet"} onPress={() => void submitWallet()} disabled={loading} />
+        {notice ? <Text style={{ color: "#2747c8", fontWeight: "700" }}>{notice}</Text> : null}
       </Card>
       <Card>
         <Text variant="eyebrow">CLAIMS</Text>

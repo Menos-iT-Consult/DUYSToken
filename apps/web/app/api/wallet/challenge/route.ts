@@ -1,10 +1,9 @@
-import { randomBytes, randomUUID } from "node:crypto";
-import { getAddress } from "viem";
 import { walletChallengeSchema } from "@duys/shared";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
-import { ApiError, getApplicationOrigin, jsonError, readJson } from "@/lib/api";
+import { ApiError, jsonError, readJson } from "@/lib/api";
 import { getFreshSystemConfigValue } from "@/lib/system-config";
+import { detectEvmWalletNetwork } from "@/lib/wallet";
 
 export async function POST(request: Request) {
   try {
@@ -14,29 +13,35 @@ export async function POST(request: Request) {
       throw new ApiError(403, "Wallet submission is currently locked by an administrator", "wallet_submission_locked");
     }
     const input = walletChallengeSchema.parse(await readJson(request));
-    const origin = getApplicationOrigin();
-    let walletAddress: `0x${string}`;
+    let detected;
     try {
-      walletAddress = getAddress(input.walletAddress) as `0x${string}`;
-    } catch {
-      throw new ApiError(400, "Wallet address is invalid", "invalid_wallet_address");
+      detected = detectEvmWalletNetwork(input.walletAddress);
+    } catch (detectError) {
+      throw new ApiError(400, detectError instanceof Error ? detectError.message : "Wallet address is invalid", "invalid_wallet_address");
     }
-
-    const id = randomUUID();
-    const nonce = randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
-    await prisma.walletChallenge.deleteMany({ where: { expiresAt: { lte: new Date() } } });
-    await prisma.walletChallenge.create({
-      data: { id, userId: user.id, walletAddress, nonce, expiresAt }
-    });
-    const message = [
-      "Verify this wallet for DUYS.",
-      `Domain: ${origin}`,
-      `Challenge: ${id}`,
-      `Nonce: ${nonce}`,
-      `Expires: ${expiresAt.toISOString()}`
-    ].join("\n");
-    return Response.json({ challengeId: id, walletAddress, message, expiresAt });
+    try {
+      const submitted = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          walletAddress: detected.address,
+          walletNetwork: detected.network,
+          walletSubmittedAt: new Date(),
+          walletVerifiedAt: null
+        },
+        select: { walletAddress: true, walletNetwork: true, walletSubmittedAt: true, walletVerifiedAt: true }
+      });
+      return Response.json({
+        wallet: submitted,
+        network: detected.network,
+        compatibleNetworks: detected.compatible,
+        status: "PENDING_ADMIN_REVIEW"
+      });
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "P2002") {
+        throw new ApiError(409, "This wallet address is already submitted to another account", "wallet_already_linked");
+      }
+      throw error;
+    }
   } catch (error) {
     return jsonError(error);
   }

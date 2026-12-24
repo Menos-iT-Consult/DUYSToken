@@ -12,7 +12,7 @@ export default async function StatsPage() {
   const config = await getSystemConfig();
 
   return (
-    <div className="page-stack">
+    <div className="page-stack stats-page">
       <PageIntro eyebrow="Community statistics" title="Stats" description="Active users, global mining activity, growth, and top community members." />
       <LeaderboardBoard
         refreshMinutes={config.leaderboard_refresh_interval_minutes ?? 15}

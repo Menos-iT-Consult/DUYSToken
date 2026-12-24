@@ -108,6 +108,8 @@ export const api = {
     ]);
     return result;
   },
+  submitWallet: (walletAddress: string) =>
+    post<ApiRecord>("/api/wallet/challenge", { walletAddress }),
   tasks: () => request<ApiRecord>("/api/mining/tasks"),
   completeTask: (taskId: string, verificationUrl: string) =>
     post<ApiRecord>("/api/mining/tasks/complete", { taskId, verificationUrl }),

@@ -26,6 +26,7 @@ type LeaderboardData = {
   countries: Country[];
   globalMined: string;
   activeUsers: number;
+  userGrowth: Array<{ date: string; users: number }>;
   countryRankingMetric: "TOTAL_MINED" | "AVERAGE_PER_USER";
 };
 
@@ -109,6 +110,26 @@ export function LeaderboardBoard({
           <strong>{data?.activeUsers ?? 0}</strong>
         </div>
       </section>
+      {data?.userGrowth?.length && (
+        <section className="panel user-growth-panel">
+          <div className="panel-heading">
+            <div><h2>User growth</h2><p>New users over the last 7 days</p></div>
+            <span className="leaderboard-count">7 days</span>
+          </div>
+          <div className="growth-chart">
+            {data.userGrowth.map((entry) => {
+              const max = Math.max(1, ...data.userGrowth.map((item) => item.users));
+              const height = entry.users === 0 ? 10 : Math.max(18, (entry.users / max) * 100);
+              return (
+                <div className="growth-bar" key={entry.date}>
+                  <div><span>{entry.users}</span><i style={{ height: `${height}px` }} /></div>
+                  <small>{entry.date.slice(5)}</small>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="content-grid">
         <section className="panel">
@@ -124,7 +145,7 @@ export function LeaderboardBoard({
                   {entry.profilePhotoUrl ? (
                     <img className="ranking-avatar" src={entry.profilePhotoUrl} alt="" loading="lazy" />
                   ) : (
-                    <span className="ranking-avatar ranking-avatar-fallback">{entry.displayName.slice(0, 1).toUpperCase()}</span>
+                    <img className="ranking-avatar" src="/avatar-placeholder.svg" alt="" loading="lazy" />
                   )}
                   <div className="ranking-person">
                     <strong>{entry.displayName}</strong>

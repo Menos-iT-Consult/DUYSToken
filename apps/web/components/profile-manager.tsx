@@ -14,6 +14,8 @@ type Profile = {
   profilePhotoKey: string | null;
   walletAddress: string | null;
   walletVerifiedAt: string | null;
+  walletNetwork: string | null;
+  walletSubmittedAt: string | null;
 };
 
 async function readJson(response: Response) {
@@ -37,6 +39,7 @@ export function ProfileManager({
   const [profile, setProfile] = useState(initialProfile);
   const [photoUrl, setPhotoUrl] = useState(initialProfile.profilePhotoKey ? `/api/profile/photo/${initialProfile.id}` : "");
   const [walletAddress, setWalletAddress] = useState(initialProfile.walletAddress ?? "");
+  const [walletNetwork, setWalletNetwork] = useState(initialProfile.walletNetwork ?? "");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -104,34 +107,23 @@ export function ProfileManager({
       dispatchToast("error", "Wallet submission is locked by an administrator.");
       return;
     }
-    const ethereum = (window as unknown as { ethereum?: { request: (args: { method: string; params: unknown[] }) => Promise<unknown> } }).ethereum;
-    if (!ethereum) {
-      dispatchToast("error", "A compatible wallet extension is required.");
+    const trimmedAddress = walletAddress.trim();
+    if (!/^0x[a-fA-F0-9]{40}$/.test(trimmedAddress)) {
+      dispatchToast("error", "Enter a valid 42-character 0x wallet address.");
       return;
     }
     setBusy("wallet");
     setError("");
     try {
-      const accounts = await ethereum.request({ method: "eth_requestAccounts", params: [] }) as string[];
-      const address = accounts[0];
-      if (!address) throw new Error("No wallet account was selected.");
       const challenge = await readJson(await fetch("/api/wallet/challenge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ walletAddress: address })
+        body: JSON.stringify({ walletAddress: trimmedAddress })
       }));
-      const signature = await ethereum.request({
-        method: "personal_sign",
-        params: [challenge.message, address]
-      }) as string;
-      await readJson(await fetch("/api/wallet/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ walletAddress: address, challengeId: challenge.challengeId, signature })
-      }));
-      setWalletAddress(address);
+      setWalletAddress(challenge.wallet.walletAddress);
+      setWalletNetwork(challenge.network);
       await reload();
-      dispatchToast("success", "Wallet submitted and verified.");
+      dispatchToast("success", "Wallet submitted for admin review.");
     } catch (walletError) {
       const message = walletError instanceof Error ? walletError.message : "Could not submit wallet.";
       setError(message);
@@ -148,7 +140,11 @@ export function ProfileManager({
       <div className="profile-layout">
         <Panel title="Profile photo" description="JPEG, PNG, or WebP; maximum 5 MB.">
           <div className="profile-photo-area">
-            {photoUrl ? <img className="profile-photo" src={photoUrl} alt="Profile" /> : <span className="profile-photo profile-photo-fallback">{(profile.username ?? profile.displayName ?? "D").slice(0, 1).toUpperCase()}</span>}
+            {photoUrl ? (
+              <img className="profile-photo" src={photoUrl} alt="Profile" />
+            ) : (
+              <img className="profile-photo" src="/avatar-placeholder.svg" alt="Default profile avatar" />
+            )}
             <label className="button button-secondary">
               {busy === "photo" ? "Uploading…" : "Upload photo"}
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadPhoto(event)} disabled={busy !== ""} />
@@ -171,9 +167,22 @@ export function ProfileManager({
         </Panel>
         <Panel title="Wallet" description={walletSubmissionEnabled ? "The wallet submission portal is open." : "Wallet submission is locked until an administrator opens the portal."}>
           <div className="profile-status-row">
-            <div><span>Connected wallet</span><strong>{profile.walletAddress ?? "Not submitted"}</strong></div>
+            <div>
+              <span>Wallet address</span>
+              <input
+                className="wallet-address-input"
+                type="text"
+                value={walletAddress}
+                maxLength={42}
+                placeholder="0x..."
+                disabled={!walletSubmissionEnabled || busy !== ""}
+                onChange={(event) => setWalletAddress(event.target.value.trim())}
+              />
+              {walletNetwork && <small>Detected network: {walletNetwork}</small>}
+              {profile.walletAddress && !walletNetwork && <small>Submitted: {profile.walletAddress}</small>}
+            </div>
             <button className="button button-primary" type="button" disabled={!walletSubmissionEnabled || busy !== ""} onClick={() => void submitWallet()}>
-              {busy === "wallet" ? "Verifying…" : profile.walletVerifiedAt ? "Submit another wallet" : "Submit wallet"}
+              {busy === "wallet" ? "Submitting…" : profile.walletSubmittedAt ? "Update wallet" : "Submit wallet"}
             </button>
           </div>
         </Panel>

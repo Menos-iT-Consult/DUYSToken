@@ -64,9 +64,10 @@ export default function LeaderboardScreen() {
               style={{ width: 42, height: 42, borderRadius: 21, marginRight: 10, backgroundColor: "#173126" }}
             />
           ) : (
-            <View style={{ width: 42, height: 42, borderRadius: 21, marginRight: 10, backgroundColor: "#2747c8", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: "#fff", fontWeight: "900" }}>{field(entry, ["displayName"]).slice(0, 1).toUpperCase()}</Text>
-            </View>
+            <Image
+              source={{ uri: `${(process.env.EXPO_PUBLIC_WEB_URL ?? "").replace(/\/+$/, "")}/avatar-placeholder.svg` }}
+              style={{ width: 42, height: 42, borderRadius: 21, marginRight: 10, backgroundColor: "#eef1f8" }}
+            />
           )}
           <Text style={{ flex: 1, fontWeight: "700" }}>{field(entry, ["displayName", "handle", "name"])}</Text>
           {typeof entry.countryCode === "string" && (

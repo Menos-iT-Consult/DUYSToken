@@ -87,6 +87,8 @@ model User {
   countryLockedAt      DateTime?
   walletAddress        String?             @unique @db.VarChar(42)
   walletVerifiedAt     DateTime?
+  walletNetwork        String?             @db.VarChar(32)
+  walletSubmittedAt    DateTime?
   kycStatus            KycStatus           @default(NOT_STARTED)
   referralVisibility   ReferralVisibility  @default(SHOW_MINED)
   unverifiedBalance    Decimal             @default(0) @db.Decimal(28, 8)
