@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EmptyState, Panel, RewardsDisclosure } from "./page-ui";
 import { MiningTaskBoard } from "./mining-task-board";
 
@@ -13,6 +13,15 @@ type SessionState = {
   totalRewards: string;
   sessionStartedAt: string | null;
   endsAt: string | null;
+  ratePerHour: string;
+  adBoostTokens: string;
+  epoch: number;
+  epochMultiplier: number;
+  adsWatchedInSession: number;
+  activeMiners: number;
+  sessionClaims: number;
+  taskCompletions: number;
+  adViews: number;
 };
 
 type Props = {
@@ -35,6 +44,35 @@ export function AccountMiningDashboard(props: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [timeLeft, setTimeLeft] = useState("");
+  const claimRefreshRequested = useRef(false);
+
+  useEffect(() => {
+    claimRefreshRequested.current = false;
+    function updateCountdown() {
+      if (!session?.endsAt) {
+        setTimeLeft("");
+        return;
+      }
+      const remaining = Math.max(0, new Date(session.endsAt).getTime() - Date.now());
+      if (remaining === 0) {
+        setTimeLeft("Ready to claim");
+        if (session.active && !claimRefreshRequested.current) {
+          claimRefreshRequested.current = true;
+          void loadSession();
+        }
+        return;
+      }
+      const totalSeconds = Math.floor(remaining / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      setTimeLeft(`${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`);
+    }
+    updateCountdown();
+    const timer = window.setInterval(updateCountdown, 1000);
+    return () => window.clearInterval(timer);
+  }, [session?.endsAt]);
 
   async function loadSession() {
     setLoading(true);
@@ -103,7 +141,10 @@ export function AccountMiningDashboard(props: Props) {
       <div className="metric-grid">
         <div className="metric-card"><span>Unverified balance</span><strong>{loading ? "…" : balance} DUYS</strong><small>Moves to verified balance after approved KYC</small></div>
         <div className="metric-card"><span>Verified balance</span><strong>{loading ? "…" : verifiedBalance} DUYS</strong><small>Available for configured claim eligibility</small></div>
-        <div className="metric-card"><span>Session status</span><strong>{loading ? "Loading…" : session?.status === "ACTIVE" ? "Mining" : session?.status === "READY_TO_CLAIM" ? "Ready to claim" : "Ready to start"}</strong><small>{props.sessionDurationHours ? `${props.sessionDurationHours} hour configured session` : "Configured session"}</small></div>
+        <div className="metric-card metric-card-accent"><span>Mining rate</span><strong>{loading ? "…" : session?.ratePerHour} DUYS/hr</strong><small>{session ? `Epoch ${session.epoch} · ${session.epochMultiplier.toFixed(4)}x multiplier` : "Loading effective rate"}</small></div>
+        <div className="metric-card"><span>Time left</span><strong>{loading ? "…" : timeLeft || "No active session"}</strong><small>{session?.active ? "Live server-session countdown" : session?.availableToClaim ? "Session reward ready" : `Configured for ${props.sessionDurationHours ?? 24} hours`}</small></div>
+        <div className="metric-card"><span>Mining sessions claimed</span><strong>{loading ? "…" : session?.sessionClaims}</strong><small>{session?.activeMiners ?? 0} miners active globally</small></div>
+        <div className="metric-card"><span>Task completion</span><strong>{loading ? "…" : session?.taskCompletions}</strong><small>{session?.adViews ?? 0} ad boosts · {session?.adsWatchedInSession ?? 0} this session</small></div>
       </div>
 
       <Panel title="Mining session" description={`Account: ${props.displayName || props.email}${props.countryCode ? ` · ${props.countryCode}` : ""}`}>
@@ -114,7 +155,12 @@ export function AccountMiningDashboard(props: Props) {
             <div>
               <span className="eyebrow">Server-tracked reward session</span>
               <h3>{session?.active ? "Session is active" : session?.availableToClaim ? "Session is ready to claim" : "Start a new session"}</h3>
-              {session?.endsAt && <p>Ends <strong>{new Date(session.endsAt).toLocaleString()}</strong></p>}
+              {session?.endsAt && (
+                <p>
+                  {session.active ? <><strong className="session-time">{timeLeft}</strong> remaining · </> : null}
+                  Ends <strong>{new Date(session.endsAt).toLocaleString()}</strong>
+                </p>
+              )}
             </div>
             {session?.active ? (
               <button className="button button-secondary" type="button" disabled>Mining in progress</button>
@@ -134,6 +180,7 @@ export function AccountMiningDashboard(props: Props) {
             <div className="detail-row"><span>Country</span><strong>{props.countryCode ?? "Not set"}</strong></div>
             <div className="detail-row"><span>KYC status</span><strong>{props.kycStatus.replaceAll("_", " ")}</strong></div>
             <div className="detail-row"><span>Total recorded rewards</span><strong>{totalRewards} DUYS</strong></div>
+            <div className="detail-row"><span>Per-session ad boost</span><strong>{session ? `${session.adBoostTokens} DUYS` : "Loading…"}</strong></div>
           </div>
         </Panel>
         <Panel title="Next steps" description="Complete the actions required by the platform.">

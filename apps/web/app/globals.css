@@ -101,6 +101,7 @@ button, input { font: inherit; }
 .account-state .status-indicator { background: #d3a25d; }
 .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .metric-card, .panel { border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+.metric-card-accent { border-color: #ddd6ff; background: linear-gradient(135deg, #fff 20%, #f7f5ff 100%); }
 .metric-card { display: flex; min-height: 139px; flex-direction: column; padding: 20px 21px; }
 .metric-card > span { color: #74778a; font-size: 12px; }
 .metric-card strong { margin-top: 11px; font: 700 26px Manrope, sans-serif; letter-spacing: -.04em; }
@@ -120,6 +121,7 @@ button, input { font: inherit; }
 .account-session-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .account-session-actions h3 { margin: 6px 0 4px; font: 700 16px Manrope, sans-serif; }
 .account-session-actions p { margin: 0; color: #777a8a; font-size: 11px; }
+.session-time { color: var(--purple); font: 700 15px "DM Mono", monospace; }
 .panel-footnote { margin: 13px 0 0; color: #9597a6; font-size: 10px; line-height: 1.7; }
 .next-step-list { display: grid; }
 .next-step-list > a { display: flex; align-items: center; gap: 11px; padding: 13px 0; border-bottom: 1px solid #eeeef2; }
