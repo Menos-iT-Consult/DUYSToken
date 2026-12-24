@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import * as Google from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
 import { ISO_COUNTRIES, onboardingSchema } from "@duys/shared";
@@ -35,6 +35,7 @@ export default function AuthScreen() {
   const [displayName, setDisplayName] = useState("");
   const [countryCode, setCountryCode] = useState<string>("US");
   const [referralCode, setReferralCode] = useState("");
+  const searchParams = useLocalSearchParams<{ ref?: string | string[] }>();
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,6 +49,11 @@ export default function AuthScreen() {
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID
   });
+
+  useEffect(() => {
+    const referralParam = Array.isArray(searchParams.ref) ? searchParams.ref[0] : searchParams.ref;
+    if (referralParam) setReferralCode(referralParam.trim().toUpperCase());
+  }, [searchParams.ref]);
 
   useEffect(() => {
     let active = true;

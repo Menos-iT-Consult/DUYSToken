@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro, Panel, RewardsDisclosure } from "../../components/page-ui";
+import { ReferralDashboard } from "../../components/referral-dashboard";
 import { getSystemConfig } from "../../lib/system-config";
 import { requirePageUser } from "../../lib/page-auth";
 
@@ -18,13 +19,19 @@ function percentage(value: number | undefined) {
 export default async function ReferralsPage() {
   await requirePageUser("/referrals");
   const config = await getSystemConfig();
+  const inviteBaseUrl = process.env.APP_BASE_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    "https://duystoken.vercel.app";
 
   return (
     <div className="page-stack">
       <PageIntro eyebrow="Grow the community" title="Good things travel together." description="Invite people through your account’s referral tools and follow the server-verified activity associated with your referrals." />
       <div className="referral-hero">
-        <div><span className="eyebrow">Your invite link</span><h2>Make it a shared journey.</h2><p>Your private referral link and attribution are available after signing in. Keep invites genuine and follow the platform terms.</p><Link className="button button-primary" href="/dashboard">Sign in to get your link <span aria-hidden="true">↗</span></Link></div>
+        <div><span className="eyebrow">Your invite link</span><h2>Make it a shared journey.</h2><p>Share a private referral link that preloads the sign-up form. Keep invites genuine and follow the platform terms.</p><a className="button button-primary" href="#referral-tools">Open referral tools <span aria-hidden="true">↗</span></a></div>
         <div className="referral-art" aria-hidden="true"><span>+</span><i /><b /><em /></div>
+      </div>
+      <div id="referral-tools">
+        <ReferralDashboard inviteBaseUrl={inviteBaseUrl.replace(/\/+$/, "")} />
       </div>
       <div className="content-grid">
         <Panel title="Referral program settings" description="Program values are read from server-side system configuration.">

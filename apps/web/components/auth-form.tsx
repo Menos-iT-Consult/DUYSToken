@@ -27,7 +27,7 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
     if (requestedPath?.startsWith("/") && !requestedPath.startsWith("//")) {
       setNextPath(requestedPath);
     }
-    setReferralCode(params.get("ref") ?? "");
+    setReferralCode((params.get("ref") ?? "").trim().toUpperCase());
     const googleError = params.get("google_error");
     if (googleError) {
       setError(googleError === "cancelled"

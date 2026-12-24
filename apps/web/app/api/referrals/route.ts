@@ -32,7 +32,7 @@ export async function GET(request: Request) {
           : referral.displayName ?? "Anonymous",
         totalMined: referral.referralVisibility === ReferralVisibility.ANONYMOUS
           ? undefined
-          : referral.totalMined,
+          : referral.totalMined.toFixed(8),
         joinedAt: referral.createdAt
       }))
     });

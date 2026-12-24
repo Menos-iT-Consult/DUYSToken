@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Share } from "react-native";
 import { api, ApiRecord } from "../../lib/api";
 import { Button, Card, Notice, PageHeader, Screen, Text } from "../../components/ui";
 
@@ -32,6 +33,23 @@ export default function ReferralsScreen() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
   const referrals = referralList(data);
+  const referralCode = value(data, "referralCode");
+  const webUrl = (process.env.EXPO_PUBLIC_WEB_URL ?? "").replace(/\/+$/, "");
+
+  async function shareReferral() {
+    if (!webUrl || referralCode === "—") {
+      setError("The referral portal is not configured.");
+      return;
+    }
+    try {
+      await Share.share({
+        title: "Join DUYS",
+        message: `Join DUYS with my referral: ${webUrl}/r/${encodeURIComponent(referralCode)}`
+      });
+    } catch (shareError) {
+      setError(shareError instanceof Error ? shareError.message : "Could not share the referral link.");
+    }
+  }
 
   return (
     <Screen>
@@ -44,6 +62,7 @@ export default function ReferralsScreen() {
         <Text variant="body">
           Share your code with someone joining DUYS. Referral eligibility and any bonuses are confirmed by the server.
         </Text>
+        <Button label="Share referral link" onPress={() => void shareReferral()} />
       </Card>
       <Notice>Referral rewards are subject to server validation. Self-referrals and duplicate accounts are not eligible.</Notice>
       <Card>
