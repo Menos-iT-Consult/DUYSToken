@@ -19,7 +19,8 @@ export async function POST(request: Request) {
         contentType: true,
         sizeBytes: true,
         checksumSha256: true,
-        uploadStatus: true
+        uploadStatus: true,
+        type: true
       }
     });
     if (!evidence) {
@@ -38,7 +39,11 @@ export async function POST(request: Request) {
 
     await prisma.kycEvidence.update({
       where: { id: evidence.id },
-      data: { uploadStatus: "UPLOADED", uploadedAt: new Date() }
+      data: {
+        uploadStatus: "UPLOADED",
+        uploadedAt: new Date(),
+        livenessVerified: evidence.type === "SELFIE"
+      }
     });
     return Response.json({ evidenceId: evidence.id, uploadStatus: "UPLOADED" });
   } catch (error) {

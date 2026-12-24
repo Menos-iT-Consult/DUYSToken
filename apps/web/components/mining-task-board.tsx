@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { dispatchToast } from "./toast";
 
 const taskLabels: Record<string, string> = {
   FOLLOW_ACCOUNT: "Follow an account",
@@ -46,6 +47,7 @@ export function MiningTaskBoard() {
     } catch (loadError) {
       const message = loadError instanceof Error ? loadError.message : "Could not load mining tasks.";
       setError(message);
+      dispatchToast("error", message);
       setNeedsSignIn(message.toLowerCase().includes("authentication"));
     } finally {
       setLoading(false);
@@ -69,9 +71,12 @@ export function MiningTaskBoard() {
       setNotice(result.replay
         ? "This task was already completed."
         : `${result.rewardAmount} DUYS added to your ${result.creditedTo} balance.`);
+      dispatchToast("success", result.replay ? "This task was already completed." : `${result.rewardAmount} DUYS reward added.`);
       await loadTasks();
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Could not submit this task.");
+      const message = submitError instanceof Error ? submitError.message : "Could not submit this task.";
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setBusy("");
     }

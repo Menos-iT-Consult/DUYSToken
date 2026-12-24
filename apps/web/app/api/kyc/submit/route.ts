@@ -25,7 +25,10 @@ export async function POST(request: Request) {
       }
 
       const uploadedTypes = new Set(
-        submission.evidence.filter((evidence) => evidence.uploadStatus === "UPLOADED").map((item) => item.type)
+        submission.evidence
+          .filter((evidence) => evidence.uploadStatus === "UPLOADED")
+          .filter((evidence) => evidence.type !== "SELFIE" || evidence.livenessVerified)
+          .map((item) => item.type)
       );
       if (!uploadedTypes.has("ID_FRONT") || !uploadedTypes.has("SELFIE")) {
         throw new ApiError(400, "Upload a clear photo ID and selfie before submitting", "evidence_incomplete");

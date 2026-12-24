@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CountryPicker } from "./country-picker";
+import { dispatchToast } from "./toast";
 
 type AuthMode = "login" | "signup";
 
@@ -120,10 +121,13 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
       const nextPath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
         ? requestedPath
         : "/dashboard";
+      dispatchToast("success", mode === "login" ? "Signed in successfully." : "Account setup completed.");
       router.push(nextPath);
       router.refresh();
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Something went wrong. Please try again.");
+      const message = submitError instanceof Error ? submitError.message : "Something went wrong. Please try again.";
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setBusy(false);
     }

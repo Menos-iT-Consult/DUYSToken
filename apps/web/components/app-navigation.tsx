@@ -36,6 +36,14 @@ export function AppNavigation({
   signedIn: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [adminMode, setAdminMode] = useState(false);
+
+  useEffect(() => {
+    const syncMode = () => setAdminMode(window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"));
+    syncMode();
+    window.addEventListener("popstate", syncMode);
+    return () => window.removeEventListener("popstate", syncMode);
+  }, []);
 
   useEffect(() => {
     const closeOnDesktop = () => {
@@ -45,7 +53,17 @@ export function AppNavigation({
     return () => window.removeEventListener("resize", closeOnDesktop);
   }, []);
 
-  const items: NavigationItem[] = signedIn
+  const adminItems: NavigationItem[] = [
+    { href: "/admin", label: "Overview", icon: "admin" },
+    { href: "/admin/settings", label: "Settings", icon: "admin" },
+    { href: "/admin/kyc", label: "KYC", icon: "kyc" },
+    { href: "/admin/tasks", label: "Tasks", icon: "tasks" },
+    { href: "/admin/claims", label: "Claims", icon: "claim" },
+    { href: "/admin/audit", label: "Audit", icon: "leaderboard" }
+  ];
+  const items: NavigationItem[] = adminMode
+    ? adminItems
+    : signedIn
     ? [
         { href: "/dashboard", label: "Home", icon: "dashboard" },
         { href: "/dashboard#mining-tasks", label: "Tasks", icon: "tasks" },
@@ -81,7 +99,7 @@ export function AppNavigation({
               <span>{item.label}</span>
             </Link>
           ))}
-          {signedIn && (role === "SUPER_ADMIN" || role === "OPS_MODERATOR") && (
+          {!adminMode && signedIn && (role === "SUPER_ADMIN" || role === "OPS_MODERATOR") && (
             <Link href="/admin" onClick={() => setOpen(false)}>
               <span className="sidebar-icon"><Icon name="admin" /></span>
               <span>Admin</span>
@@ -99,7 +117,7 @@ export function AppNavigation({
         </div>
       </aside>
       {open && <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} />}
-      {signedIn && (
+      {signedIn && !adminMode && (
         <nav className="mobile-bottom-nav" aria-label="Account navigation">
           {items.slice(0, 5).map((item) => (
             <Link key={item.href} href={item.href}>

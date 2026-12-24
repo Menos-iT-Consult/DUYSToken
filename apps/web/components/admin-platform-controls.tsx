@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { dispatchToast } from "./toast";
 
 type Gate = "tge_claim_enabled" | "kyc_enabled";
 type GateState = Partial<Record<Gate, boolean>>;
@@ -32,7 +33,9 @@ export function AdminPlatformControls() {
       }
       setGates(values);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Could not load platform controls.");
+      const message = loadError instanceof Error ? loadError.message : "Could not load platform controls.";
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setBusy(null);
     }
@@ -55,9 +58,13 @@ export function AdminPlatformControls() {
         body: JSON.stringify({ key, value: enabled })
       }));
       setGates((previous) => ({ ...previous, [key]: enabled }));
-      setNotice(`${label} are now ${enabled ? "open" : "closed"}.`);
+      const message = `${label} are now ${enabled ? "open" : "closed"}.`;
+      setNotice(message);
+      dispatchToast("success", message);
     } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : `Could not update ${label}.`);
+      const message = updateError instanceof Error ? updateError.message : `Could not update ${label}.`;
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setBusy(null);
     }

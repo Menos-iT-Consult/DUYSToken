@@ -50,7 +50,9 @@ export const kycEvidenceUploadSchema = z.object({
   type: z.enum(["ID_FRONT", "ID_BACK", "SELFIE"]),
   contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
   sizeBytes: z.number().int().positive(),
-  checksumSha256: z.string().regex(/^[a-fA-F0-9]{64}$/)
+  checksumSha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
+  livenessNonce: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/).optional(),
+  livenessProof: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/).optional()
 });
 
 export const kycEvidenceCompleteSchema = z.object({

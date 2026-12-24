@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PageIntro, Panel, EmptyState } from "../../../components/page-ui";
-import { requirePageUser } from "../../../lib/page-auth";
+import { requireAdminPageUser } from "../../../lib/page-auth";
 import { prisma } from "../../../lib/prisma";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Claims monitor" };
 
 export default async function AdminClaimsPage() {
-  const user = await requirePageUser("/admin/claims");
+  const user = await requireAdminPageUser("/admin/claims");
   if (user.role !== "OPS_MODERATOR" && user.role !== "SUPER_ADMIN") redirect("/dashboard");
 
   const claims = await prisma.claimTransaction.findMany({

@@ -29,6 +29,13 @@ button, input { font: inherit; }
 .sidebar-signin { background: var(--purple); }
 .sidebar-close, .mobile-menu-button, .sidebar-backdrop { display: none; }
 .mobile-bottom-nav { display: none; }
+.toast-region { position: fixed; left: 50%; bottom: 18px; z-index: 100; display: grid; width: min(420px, calc(100% - 32px)); gap: 8px; transform: translateX(-50%); pointer-events: none; }
+.toast { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; gap: 9px; min-height: 54px; padding: 8px 10px; border: 1px solid #e5e5eb; border-radius: 14px; background: #10142e; color: #fff; box-shadow: 0 16px 42px #11142d38; pointer-events: auto; }
+.toast > span { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: #2747c8; font-size: 10px; font-weight: 800; }
+.toast-success > span { background: #16845a; }
+.toast-error > span { background: #c34e56; }
+.toast p { margin: 0; font-size: 12px; line-height: 1.45; }
+.toast button { border: 0; background: transparent; color: #bec3d7; font-size: 18px; cursor: pointer; }
 .mobile-header { display: none; }
 .site-frame { width: min(100% - 64px, 1240px); margin: 0 auto; }
 .site-header { height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); gap: 32px; }
@@ -119,6 +126,9 @@ button, input { font: inherit; }
 .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .metric-card, .panel { border: 1px solid var(--line); border-radius: 15px; background: #fff; }
 .metric-card-accent { border-color: #ddd6ff; background: linear-gradient(135deg, #fff 20%, #f7f5ff 100%); }
+.live-balance-card { min-height: 160px; border-color: #2d48a5; color: #fff; background: linear-gradient(145deg, #182a82, #2442a8); box-shadow: 0 18px 45px #182a8226; }
+.live-balance-card > span, .live-balance-card small { color: #cbd6ff; }
+.live-balance-card strong { font-size: clamp(20px, 3vw, 30px); }
 .metric-card { display: flex; min-height: 139px; flex-direction: column; padding: 20px 21px; }
 .metric-card > span { color: #74778a; font-size: 12px; }
 .metric-card strong { margin-top: 11px; font: 700 26px Manrope, sans-serif; letter-spacing: -.04em; }
@@ -138,6 +148,18 @@ button, input { font: inherit; }
 .account-session-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .account-session-actions h3 { margin: 6px 0 4px; font: 700 16px Manrope, sans-serif; }
 .account-session-actions p { margin: 0; color: #777a8a; font-size: 11px; }
+.account-mobile-header { display: flex; align-items: center; justify-content: space-between; }
+.account-mobile-header > div { display: grid; gap: 4px; }
+.account-mobile-header span { color: #777a8a; font-size: 11px; }
+.account-mobile-header strong { font: 800 20px Manrope, sans-serif; }
+.stats-dots { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: 22px; color: #777a8a; letter-spacing: 2px; }
+.live-mining-hero { display: grid; gap: 8px; min-height: 190px; padding: 24px; border: 1px solid #2d48a5; border-radius: 24px; color: #fff; background: linear-gradient(145deg, #182a82, #2442a8); box-shadow: 0 18px 45px #182a8226; }
+.live-mining-hero > span { color: #cbd6ff; font: 700 10px "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
+.live-mining-hero > strong { font: 900 clamp(28px, 5vw, 44px) Manrope, sans-serif; }
+.live-mining-hero > div { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: auto; border-top: 1px solid #ffffff22; padding-top: 15px; }
+.live-mining-hero p { display: grid; gap: 4px; margin: 0; }
+.live-mining-hero small { color: #cbd6ff; font-size: 9px; text-transform: uppercase; }
+.live-mining-hero b { color: #b9f568; font-size: 17px; }
 .session-time { color: var(--purple); font: 700 15px "DM Mono", monospace; }
 .panel-footnote { margin: 13px 0 0; color: #9597a6; font-size: 10px; line-height: 1.7; }
 .next-step-list { display: grid; }
@@ -368,6 +390,16 @@ button, input { font: inherit; }
 .task-board-status a { color: #5963b2; font-weight: 700; }
 .task-board-status button { padding: 0; border: 0; color: #5963b2; background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
 .restricted-label { display: inline-block; margin-top: 9px; color: #8b7cc8; font: 9px "DM Mono", monospace; }
+.admin-login-card { max-width: 520px; display: grid; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+.admin-login-card label { display: grid; gap: 8px; color: #3e4050; font-size: 12px; font-weight: 700; }
+.admin-login-card input { width: 100%; min-height: 46px; border: 1px solid #dedfe6; border-radius: 9px; padding: 0 12px; }
+.admin-login-card .password-input { display: flex; align-items: center; }
+.admin-login-card .password-toggle { min-width: 58px; min-height: 38px; margin-left: -62px; border: 0; background: transparent; color: var(--purple); font-size: 11px; font-weight: 700; }
+.kyc-liveness-panel, .kyc-liveness-complete { display: grid; gap: 10px; padding: 16px; border: 1px solid #efeff3; border-radius: 12px; background: #fdfdfe; }
+.kyc-liveness-panel p { margin: 0; color: #777a8a; font-size: 11px; line-height: 1.6; }
+.kyc-liveness-video { width: 100%; max-height: 360px; border-radius: 12px; background: #111; object-fit: cover; transform: scaleX(-1); }
+.kyc-liveness-complete { grid-template-columns: 42px 1fr; align-items: center; }
+.kyc-liveness-complete span:last-child { display: grid; gap: 4px; }
 
 @media (max-width: 900px) {
   .app-layout { grid-template-columns: 220px minmax(0, 1fr); }
@@ -384,6 +416,7 @@ button, input { font: inherit; }
   .auth-page { gap: 35px; padding-right: 14px; padding-left: 14px; }
 }
 @media (max-width: 680px) {
+  .toast-region { bottom: 90px; }
   .app-layout { display: block; }
   .app-main { width: 100%; padding: 0 16px; }
   .app-sidebar { position: fixed; left: 0; transform: translateX(-102%); width: min(82vw, 300px); box-shadow: 18px 0 55px #24243b24; transition: transform .22s ease; }

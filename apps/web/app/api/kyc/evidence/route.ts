@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { kycEvidenceUploadSchema } from "@duys/shared";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
@@ -32,13 +32,31 @@ export async function POST(request: Request) {
     if (input.sizeBytes > maxImageBytes) {
       throw new ApiError(413, "This image exceeds the configured upload limit", "evidence_too_large");
     }
+    if (input.type === "SELFIE") {
+      if (!input.livenessNonce || !input.livenessProof) {
+        throw new ApiError(400, "Complete the selfie liveness challenge first", "liveness_required");
+      }
+    }
 
     const submission = await prisma.kycSubmission.findFirst({
       where: { id: input.submissionId, userId: user.id, status: "NOT_STARTED" },
-      select: { id: true, privacyAcceptedAt: true }
+      select: { id: true, privacyAcceptedAt: true, livenessNonce: true, livenessProofHash: true, livenessCompletedAt: true }
     });
     if (!submission?.privacyAcceptedAt) {
       throw new ApiError(404, "An active KYC application was not found", "kyc_submission_not_found");
+    }
+    if (input.type === "SELFIE") {
+      if (!submission.livenessNonce || !submission.livenessCompletedAt) {
+        throw new ApiError(400, "Complete the selfie liveness challenge first", "liveness_required");
+      }
+      const nonceHash = createHash("sha256").update(input.livenessNonce).digest("hex");
+      if (nonceHash !== submission.livenessNonce) {
+        throw new ApiError(400, "Liveness challenge does not match this selfie", "liveness_mismatch");
+      }
+      const proofHash = createHash("sha256").update(input.livenessProof).digest("hex");
+      if (proofHash !== submission.livenessProofHash) {
+        throw new ApiError(400, "Liveness proof does not match this selfie", "liveness_proof_mismatch");
+      }
     }
 
     const previous = await prisma.kycEvidence.findUnique({

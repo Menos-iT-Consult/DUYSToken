@@ -21,6 +21,7 @@ export async function POST(request: Request) {
         username: true,
         countryCode: true,
         passwordHash: true,
+        role: true,
         isBanned: true
       }
     });
@@ -28,6 +29,9 @@ export async function POST(request: Request) {
     if (!user || !user.passwordHash || user.isBanned ||
         !(await bcrypt.compare(input.password, user.passwordHash))) {
       throw new ApiError(401, "Email or password is incorrect", "invalid_credentials");
+    }
+    if (user.role === "SUPER_ADMIN" || user.role === "OPS_MODERATOR") {
+      throw new ApiError(403, "Administrator accounts must use the admin login", "admin_login_required");
     }
 
     return createSessionResponse(

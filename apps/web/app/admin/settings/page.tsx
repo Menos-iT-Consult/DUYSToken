@@ -3,12 +3,12 @@ import { redirect } from "next/navigation";
 import { AdminPlatformControls } from "../../../components/admin-platform-controls";
 import { AdminRuntimeConfiguration } from "../../../components/admin-runtime-configuration";
 import { PageIntro } from "../../../components/page-ui";
-import { requirePageUser } from "../../../lib/page-auth";
+import { requireAdminPageUser } from "../../../lib/page-auth";
 
 export const metadata: Metadata = { title: "Platform controls" };
 
 export default async function AdminSettingsPage() {
-  const user = await requirePageUser("/admin/settings");
+  const user = await requireAdminPageUser("/admin/settings");
   if (user.role !== "SUPER_ADMIN") redirect("/dashboard");
 
   return (

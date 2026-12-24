@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { EmptyState, Panel, RewardsDisclosure } from "./page-ui";
 import { MiningTaskBoard } from "./mining-task-board";
+import { dispatchToast } from "./toast";
 
 type SessionState = {
   active: boolean;
@@ -25,6 +27,7 @@ type SessionState = {
 };
 
 type Props = {
+  username: string;
   displayName: string;
   email: string;
   countryCode: string | null;
@@ -46,6 +49,12 @@ export function AccountMiningDashboard(props: Props) {
   const [notice, setNotice] = useState("");
   const [timeLeft, setTimeLeft] = useState("");
   const claimRefreshRequested = useRef(false);
+  const [liveNow, setLiveNow] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setLiveNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     claimRefreshRequested.current = false;
@@ -81,7 +90,9 @@ export function AccountMiningDashboard(props: Props) {
       const body = await readJson(await fetch("/api/mining/session", { cache: "no-store" }));
       setSession(body);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Could not load your mining session.");
+      const message = loadError instanceof Error ? loadError.message : "Could not load your mining session.";
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setLoading(false);
     }
@@ -102,9 +113,12 @@ export function AccountMiningDashboard(props: Props) {
         body: JSON.stringify({ idempotencyKey: crypto.randomUUID() })
       }));
       setNotice("Mining session started.");
+      dispatchToast("success", "Mining session started.");
       await loadSession();
     } catch (startError) {
-      setError(startError instanceof Error ? startError.message : "Could not start a mining session.");
+      const message = startError instanceof Error ? startError.message : "Could not start a mining session.";
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setBusy(false);
     }
@@ -121,9 +135,12 @@ export function AccountMiningDashboard(props: Props) {
         body: JSON.stringify({ idempotencyKey: crypto.randomUUID() })
       }));
       setNotice(`${result.amount} DUYS was added to your unverified balance.`);
+      dispatchToast("success", `${result.amount} DUYS was added to your balance.`);
       await loadSession();
     } catch (claimError) {
-      setError(claimError instanceof Error ? claimError.message : "Could not claim this mining session.");
+      const message = claimError instanceof Error ? claimError.message : "Could not claim this mining session.";
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setBusy(false);
     }
@@ -132,14 +149,42 @@ export function AccountMiningDashboard(props: Props) {
   const balance = session?.balance ?? "0";
   const verifiedBalance = session?.verifiedBalance ?? "0";
   const totalRewards = session?.totalRewards ?? "0";
+  const liveBalance =
+    session?.active && session.sessionStartedAt
+      ? Number(balance) +
+        Number(session.ratePerHour) *
+        Math.max(0, liveNow - new Date(session.sessionStartedAt).getTime()) /
+        (60 * 60 * 1000)
+      : Number(balance);
 
   return (
     <div className="page-stack">
       {error && <p className="auth-error" role="alert">{error}</p>}
       {notice && <p className="kyc-notice" role="status">{notice}</p>}
+      <div className="account-mobile-header">
+        <div>
+          <span>Good morning</span>
+          <strong>{props.username || props.displayName || "DUYS member"}</strong>
+        </div>
+        <Link className="stats-dots" href="/stats" aria-label="Open stats">••••</Link>
+      </div>
+      <div className="live-mining-hero">
+        <span>Current balance</span>
+        <strong>{loading ? "…" : `${liveBalance.toFixed(8)} DUYS`}</strong>
+        <div>
+          <p><small>Earning rate</small><b>+{session?.ratePerHour ?? "0"} DUYS/h</b></p>
+          {session?.active ? (
+            <button className="button button-primary" type="button" disabled>Mining</button>
+          ) : session?.availableToClaim ? (
+            <button className="button button-primary" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Claiming…" : "Claim"}</button>
+          ) : (
+            <button className="button button-primary" type="button" disabled={busy} onClick={() => void startSession()}>{busy ? "Starting…" : "Mine"}</button>
+          )}
+        </div>
+      </div>
 
       <div className="metric-grid">
-        <div className="metric-card"><span>Unverified balance</span><strong>{loading ? "…" : balance} DUYS</strong><small>Moves to verified balance after approved KYC</small></div>
+        <div className="metric-card live-balance-card"><span>Live mining balance</span><strong>{loading ? "…" : `${liveBalance.toFixed(8)} DUYS`}</strong><small>{session?.active ? `Live at ${session.ratePerHour} DUYS/hr` : "Starts when a mining session is active"}</small></div>
         <div className="metric-card"><span>Verified balance</span><strong>{loading ? "…" : verifiedBalance} DUYS</strong><small>Available for configured claim eligibility</small></div>
         <div className="metric-card metric-card-accent"><span>Mining rate</span><strong>{loading ? "…" : session?.ratePerHour} DUYS/hr</strong><small>{session ? `Epoch ${session.epoch} · ${session.epochMultiplier.toFixed(4)}x multiplier` : "Loading effective rate"}</small></div>
         <div className="metric-card"><span>Time left</span><strong>{loading ? "…" : timeLeft || "No active session"}</strong><small>{session?.active ? "Live server-session countdown" : session?.availableToClaim ? "Session reward ready" : `Configured for ${props.sessionDurationHours ?? 24} hours`}</small></div>

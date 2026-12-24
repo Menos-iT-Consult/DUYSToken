@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PageIntro } from "../../components/page-ui";
 import { AccountMiningDashboard } from "../../components/account-mining-dashboard";
 import { getSystemConfig } from "../../lib/system-config";
 import { requirePageUser } from "../../lib/page-auth";
@@ -15,17 +13,15 @@ export default async function DashboardPage() {
     getSystemConfig(),
     prisma.user.findUniqueOrThrow({
       where: { id: user.id },
-      select: { displayName: true, email: true, countryCode: true, kycStatus: true }
+      select: { username: true, displayName: true, email: true, countryCode: true, kycStatus: true }
     })
   ]);
 
   return (
     <div className="page-stack">
-      <PageIntro eyebrow="Your account" title="Rewards dashboard" description="Start sessions, claim completed rewards, and complete platform tasks from one place.">
-        <Link className="stats-menu-link" href="/stats" aria-label="Open stats">••••</Link>
-      </PageIntro>
       <AccountMiningDashboard
         displayName={account.displayName ?? ""}
+        username={account.username ?? ""}
         email={account.email}
         countryCode={account.countryCode}
         kycStatus={account.kycStatus}

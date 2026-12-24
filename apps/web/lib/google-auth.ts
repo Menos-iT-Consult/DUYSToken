@@ -56,11 +56,17 @@ export async function findOrCreateGoogleUser(identity: GoogleIdentity) {
       if (bySubject.isBanned) {
         throw new ApiError(401, "This account cannot sign in", "invalid_credentials");
       }
+      if (bySubject.role === "SUPER_ADMIN" || bySubject.role === "OPS_MODERATOR") {
+        throw new ApiError(403, "Administrator accounts must use the admin login", "admin_login_required");
+      }
       return bySubject;
     }
 
     const byEmail = await tx.user.findUnique({ where: { email: identity.email } });
     if (byEmail) {
+      if (byEmail.role === "SUPER_ADMIN" || byEmail.role === "OPS_MODERATOR") {
+        throw new ApiError(403, "Administrator accounts must use the admin login", "admin_login_required");
+      }
       if (
         byEmail.isBanned ||
         (byEmail.oauthProvider !== null &&

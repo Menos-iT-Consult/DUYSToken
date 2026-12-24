@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageIntro, Panel } from "../../components/page-ui";
-import { requirePageUser } from "../../lib/page-auth";
+import { requireAdminPageUser } from "../../lib/page-auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin console" };
 
 export default async function AdminPage() {
-  const user = await requirePageUser("/admin");
+  const user = await requireAdminPageUser("/admin");
   if (user.role !== "SUPER_ADMIN" && user.role !== "OPS_MODERATOR") redirect("/dashboard");
 
   const adminSections = [

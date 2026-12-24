@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { KycReviewQueue } from "../../../components/kyc-review-queue";
 import { PageIntro } from "../../../components/page-ui";
 import { redirect } from "next/navigation";
-import { requirePageUser } from "../../../lib/page-auth";
+import { requireAdminPageUser } from "../../../lib/page-auth";
 
 export const metadata: Metadata = { title: "KYC review queue" };
 
 export default async function KycReviewPage() {
-  const user = await requirePageUser("/admin/kyc");
+  const user = await requireAdminPageUser("/admin/kyc");
   if (user.role !== "OPS_MODERATOR" && user.role !== "SUPER_ADMIN") redirect("/dashboard");
   return (
     <div className="page-stack">

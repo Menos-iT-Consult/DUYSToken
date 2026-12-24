@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Panel } from "./page-ui";
+import { dispatchToast } from "./toast";
 
 type Referral = {
   id: string;
@@ -38,7 +39,9 @@ export function ReferralDashboard({
       setVisibility(body.visibility);
       setReferrals(body.referrals);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Could not load referrals.");
+      const message = loadError instanceof Error ? loadError.message : "Could not load referrals.";
+      setError(message);
+      dispatchToast("error", message);
     } finally {
       setLoading(false);
     }
@@ -55,6 +58,7 @@ export function ReferralDashboard({
     try {
       await navigator.clipboard.writeText(`${inviteBaseUrl}/r/${encodeURIComponent(code)}`);
       setNotice("Referral link copied.");
+      dispatchToast("success", "Referral link copied.");
     } catch {
       setError("Could not copy the referral link. Select and copy it manually.");
     } finally {
@@ -75,6 +79,7 @@ export function ReferralDashboard({
       }));
       setVisibility(nextVisibility);
       setNotice(nextVisibility === "ANONYMOUS" ? "Your referrals are now anonymous." : "Referral names are now visible.");
+      dispatchToast("success", nextVisibility === "ANONYMOUS" ? "Referral visibility changed to anonymous." : "Referral names are visible.");
     } catch (updateError) {
       setError(updateError instanceof Error ? updateError.message : "Could not update referral visibility.");
     } finally {
