@@ -8,7 +8,10 @@ export async function lockUser(
 }
 
 export async function lockRewardLedger(transaction: Prisma.TransactionClient): Promise<void> {
-  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('duys:reward-ledger'))`;
+  await transaction.$queryRaw`
+    SELECT 1 AS locked
+    FROM (SELECT pg_advisory_xact_lock(hashtext('duys:reward-ledger'))) AS ledger_lock
+  `;
 }
 
 export function decimalString(value: number): string {
