@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin console" };
 
 const adminSections = [
-  { icon: "⚙", title: "Claims and KYC controls", description: "Open or close new claims and KYC applications.", href: "/admin/settings", actionLabel: "Manage platform controls ↗" },
+  { icon: "⚙", title: "Platform settings", description: "Manage runtime configuration and platform gates; inspect Vercel variable presence without exposing secrets.", href: "/admin/settings", actionLabel: "Manage platform settings ↗" },
   { icon: "◎", title: "KYC review queue", description: "Review identity verification submissions and decisions.", href: "/admin/kyc", actionLabel: "Open review queue ↗" },
   { icon: "≋", title: "Mining tasks", description: "Create social tasks and configure their DUYS rewards.", href: "/admin/tasks", actionLabel: "Manage tasks ↗" },
   { icon: "◷", title: "Claims and activity", description: "Monitor claim processing and account activity." },

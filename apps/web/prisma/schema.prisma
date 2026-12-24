@@ -115,6 +115,7 @@ model User {
   @@index([countryCode, isBanned, totalMined(sort: Desc)])
   @@index([referredById])
   @@index([kycStatus])
+  @@unique([oauthProvider, oauthSubject])
 }
 
 model MiningLog {

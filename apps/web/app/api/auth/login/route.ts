@@ -6,7 +6,7 @@ import { createSessionResponse } from "../session";
 
 const loginSchema = z.object({
   email: z.string().trim().email().max(254),
-  password: z.string().min(1).max(256)
+  password: z.string().min(8).max(256)
 });
 
 export async function POST(request: Request) {
@@ -18,6 +18,7 @@ export async function POST(request: Request) {
         id: true,
         email: true,
         displayName: true,
+        countryCode: true,
         passwordHash: true,
         isBanned: true
       }
@@ -29,8 +30,9 @@ export async function POST(request: Request) {
     }
 
     return createSessionResponse(
-      { id: user.id, email: user.email, displayName: user.displayName },
-      200
+      { id: user.id, email: user.email, displayName: user.displayName, countryCode: user.countryCode },
+      200,
+      request.headers.get("x-duys-client") === "mobile"
     );
   } catch (error) {
     return jsonError(error);

@@ -3,13 +3,21 @@
 All authenticated routes accept an HS256 JWT in `Authorization: Bearer <token>` or
 the `duys_session` cookie. Tokens must have a UUID user ID in `sub` and an `exp`
 Unix timestamp; roles are loaded from the database, not trusted from token claims.
-The host application's authentication provider is responsible for issuing these
-tokens with `NEXTAUTH_SECRET`.
+The application's email/password and verified Google sign-in routes issue these
+tokens with `NEXTAUTH_SECRET`. Native clients receive a bearer token only when they
+identify themselves with the mobile-client header.
 
 | Route | Methods | Access |
 | --- | --- | --- |
+| `/api/auth/signup` | POST | Public; new passwords require at least 8 characters |
+| `/api/auth/login` | POST | Public |
+| `/api/auth/google` | POST | Public; verified Google ID token |
+| `/api/auth/google/start` | GET | Public; browser OAuth initiation |
+| `/api/auth/google/callback` | GET | Public; OAuth callback |
+| `/api/auth/me` | GET | User |
 | `/api/onboarding` | POST | User |
 | `/api/onboarding/country` | PATCH | User |
+| `/api/mining/session` | GET | User; current session and account balances |
 | `/api/mining/start` | POST | User |
 | `/api/mining/claim` | POST | User |
 | `/api/mining/tasks` | GET | User; open tasks and completion state |
@@ -30,6 +38,7 @@ tokens with `NEXTAUTH_SECRET`.
 | `/api/wallet/verify` | POST | User |
 | `/api/claims/prepare` | POST | User |
 | `/api/admin/config` | GET, POST, PATCH, DELETE | Admin; writes require `SUPER_ADMIN` |
+| `/api/admin/environment` | GET | `SUPER_ADMIN`; configured status only, no values |
 | `/api/admin/audit` | GET | `OPS_MODERATOR` or `SUPER_ADMIN` |
 
 Mining start and claim requests require an `idempotencyKey`. Mining tasks can be completed once per onboarded user; a failed link comparison
@@ -51,6 +60,9 @@ review of already-submitted cases continues. Mining tasks are managed in the adm
 tasks page. A task reward is credited once per user after the submitted HTTPS URL
 matches the administrator's reference URL; this URL comparison does not verify that
 the user actually followed, read, reacted, or shared the linked content.
+The settings page edits validated database-backed runtime values and only reports
+whether selected Vercel environment variables are present. Secret values remain in
+Vercel and are not returned by the environment-status endpoint.
 
 The browser uploads directly to R2, so configure bucket CORS for the exact production
 web origin, `PUT`, `Content-Type`, and `x-amz-meta-sha256`. Do not enable public object

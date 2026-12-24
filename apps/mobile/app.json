@@ -6,6 +6,7 @@
     "plugins": ["expo-router"],
     "newArchEnabled": true,
     "ios": {
+      "bundleIdentifier": "com.duys.cloudrewards",
       "supportsTablet": false
     },
     "android": {

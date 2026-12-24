@@ -151,6 +151,54 @@ export function Field({
   );
 }
 
+export function PasswordField({
+  label,
+  ...props
+}: {
+  label: string;
+} & ComponentProps<typeof TextInput>) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <View style={{ gap: 7 }}>
+      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.info }}>{label}</Text>
+      <View style={{ position: "relative", justifyContent: "center" }}>
+        <TextInput
+          {...props}
+          secureTextEntry={!visible}
+          placeholderTextColor="#71877a"
+          style={{
+            color: colors.text,
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderWidth: 1,
+            borderRadius: 13,
+            minHeight: 50,
+            paddingLeft: 14,
+            paddingRight: 52,
+            fontSize: 15
+          }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={visible ? "Hide password" : "Show password"}
+          accessibilityState={{ selected: visible }}
+          onPress={() => setVisible((previous) => !previous)}
+          style={{
+            position: "absolute",
+            right: 7,
+            width: 40,
+            height: 40,
+            alignItems: "center",
+            justifyContent: "center"
+          }}
+        >
+          <NativeText style={{ color: colors.muted, fontSize: 20 }}>{visible ? "◉̸" : "◉"}</NativeText>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 export function SelectField({
   label,
   value,
@@ -163,8 +211,13 @@ export function SelectField({
   onChange: (value: string) => void;
 }) {
   const [visible, setVisible] = useState(false);
+  const [query, setQuery] = useState("");
   const selectedIndex = options.findIndex((option) => option.value === value);
   const selected = options[selectedIndex < 0 ? 0 : selectedIndex];
+  const filteredOptions = options.filter((option) =>
+    option.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) ||
+    option.value.toLocaleLowerCase() === query.trim().toLocaleLowerCase()
+  );
   return (
     <View style={{ gap: 7 }}>
       <Text style={{ fontSize: 13, fontWeight: "700", color: colors.info }}>{label}</Text>
@@ -195,14 +248,33 @@ export function SelectField({
             gap: 8
           }}>
             <Text variant="title">Choose your country</Text>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search countries"
+              placeholderTextColor="#71877a"
+              autoCapitalize="words"
+              accessibilityLabel="Search countries"
+              style={{
+                color: colors.text,
+                backgroundColor: colors.background,
+                borderColor: colors.border,
+                borderWidth: 1,
+                borderRadius: 12,
+                minHeight: 46,
+                paddingHorizontal: 13,
+                fontSize: 15
+              }}
+            />
             <ScrollView>
-              {options.map((option) => (
+              {filteredOptions.map((option) => (
                 <Pressable
                   accessibilityRole="button"
                   key={option.value}
                   onPress={() => {
                     onChange(option.value);
                     setVisible(false);
+                    setQuery("");
                   }}
                   style={{
                     paddingVertical: 13,
@@ -215,8 +287,14 @@ export function SelectField({
                   </Text>
                 </Pressable>
               ))}
+              {filteredOptions.length === 0 && (
+                <Text variant="caption" style={{ paddingVertical: 18 }}>No countries match this search.</Text>
+              )}
             </ScrollView>
-            <Button label="Cancel" kind="secondary" onPress={() => setVisible(false)} />
+            <Button label="Cancel" kind="secondary" onPress={() => {
+              setVisible(false);
+              setQuery("");
+            }} />
           </View>
         </View>
       </Modal>

@@ -3,11 +3,13 @@ import Link from "next/link";
 import { KycApplication } from "../../components/kyc-application";
 import { PageIntro, RewardsDisclosure } from "../../components/page-ui";
 import { getFreshSystemConfigValue, getSystemConfig } from "../../lib/system-config";
+import { requirePageUser } from "../../lib/page-auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Identity verification" };
 
 export default async function KycPage() {
+  await requirePageUser("/kyc");
   const [config, kycEnabled] = await Promise.all([
     getSystemConfig(),
     getFreshSystemConfigValue("kyc_enabled")

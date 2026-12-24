@@ -2,10 +2,14 @@ import { signSessionToken } from "@/lib/auth";
 import { ApiError, requiredConfigValue, isFiniteNumber } from "@/lib/api";
 import { getSystemConfig } from "@/lib/system-config";
 
-export async function createSessionResponse(
-  user: { id: string; email: string; displayName: string | null },
-  status: number
-) {
+type SessionUser = {
+  id: string;
+  email: string;
+  displayName: string | null;
+  countryCode?: string | null;
+};
+
+async function createSessionCredentials(user: SessionUser) {
   const config = await getSystemConfig();
   const sessionHours = requiredConfigValue(
     config as unknown as Record<string, unknown>,
@@ -19,11 +23,27 @@ export async function createSessionResponse(
 
   const now = Math.floor(Date.now() / 1000);
   const token = signSessionToken({ sub: user.id, iat: now, exp: now + maxAge });
-  const response = Response.json({ user }, { status });
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  response.headers.append(
-    "Set-Cookie",
-    `duys_session=${token}; HttpOnly${secure}; SameSite=Lax; Path=/; Max-Age=${maxAge}`
-  );
+  return {
+    token,
+    cookie: `duys_session=${token}; HttpOnly${secure}; SameSite=Lax; Path=/; Max-Age=${maxAge}`
+  };
+}
+
+export async function createSessionResponse(
+  user: SessionUser,
+  status: number,
+  includeNativeToken = false
+) {
+  const credentials = await createSessionCredentials(user);
+  const response = Response.json({ user }, { status });
+  if (includeNativeToken) {
+    return Response.json({ user, sessionToken: credentials.token }, { status });
+  }
+  response.headers.append("Set-Cookie", credentials.cookie);
   return response;
+}
+
+export async function createSessionCookie(user: SessionUser): Promise<string> {
+  return (await createSessionCredentials(user)).cookie;
 }

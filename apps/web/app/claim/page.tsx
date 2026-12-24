@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro, Panel, RewardsDisclosure } from "../../components/page-ui";
 import { getFreshSystemConfigValue, getSystemConfig } from "../../lib/system-config";
+import { requirePageUser } from "../../lib/page-auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Claims" };
@@ -12,6 +13,7 @@ function status(value: boolean | undefined, enabled: string, disabled: string) {
 }
 
 export default async function ClaimPage() {
+  await requirePageUser("/claim");
   const [config, claimEnabledValue] = await Promise.all([
     getSystemConfig(),
     getFreshSystemConfigValue("tge_claim_enabled")

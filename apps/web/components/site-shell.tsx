@@ -2,11 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const navigation = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/kyc", label: "KYC" },
-  { href: "/claim", label: "Claim" },
-  { href: "/referrals", label: "Referrals" },
-  { href: "/leaderboards", label: "Leaderboards" }
+  { href: "/#about", label: "About" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#project-details", label: "Project details" },
+  { href: "/#project-status", label: "Status" }
 ];
 
 export function SiteShell({ children }: { children: ReactNode }) {

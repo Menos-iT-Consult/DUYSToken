@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro, Panel, RewardsDisclosure } from "../../components/page-ui";
 import { getSystemConfig } from "../../lib/system-config";
+import { requirePageUser } from "../../lib/page-auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Referrals" };
@@ -15,6 +16,7 @@ function percentage(value: number | undefined) {
 }
 
 export default async function ReferralsPage() {
+  await requirePageUser("/referrals");
   const config = await getSystemConfig();
 
   return (

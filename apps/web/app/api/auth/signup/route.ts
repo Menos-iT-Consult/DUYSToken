@@ -7,7 +7,7 @@ import { createSessionResponse } from "../session";
 
 const signupSchema = z.object({
   email: z.string().trim().email().max(254),
-  password: z.string().min(12).max(256)
+  password: z.string().min(8).max(256)
 });
 
 export async function POST(request: Request) {
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       select: { id: true, email: true, displayName: true }
     });
 
-    return createSessionResponse(user, 201);
+    return createSessionResponse(user, 201, request.headers.get("x-duys-client") === "mobile");
   } catch (error) {
     return jsonError(error);
   }

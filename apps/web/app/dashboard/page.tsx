@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState, PageIntro, Panel, RewardsDisclosure } from "../../components/page-ui";
 import { MiningTaskBoard } from "../../components/mining-task-board";
 import { getSystemConfig } from "../../lib/system-config";
+import { requirePageUser } from "../../lib/page-auth";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dashboard" };
@@ -12,6 +13,7 @@ function setting(value: number | undefined, unit: string) {
 }
 
 export default async function DashboardPage() {
+  await requirePageUser("/dashboard");
   const config = await getSystemConfig();
 
   return (

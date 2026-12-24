@@ -13,7 +13,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero" id="about">
         <div className="hero-copy">
           <span className="eyebrow"><span className="pulse-dot" /> Community rewards, transparently tracked</span>
           <h1>Make your time<br />count together.</h1>
@@ -37,28 +37,52 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" id="how-it-works">
         <div className="section-heading">
-          <div><span className="eyebrow">Your companion space</span><h2>One place to stay in the loop.</h2></div>
-          <p>Follow your account journey and the community, with clear checkpoints along the way.</p>
+          <div><span className="eyebrow">How DUYS works</span><h2>Community activity, recorded by the service.</h2></div>
+          <p>DUYS rewards and account status are handled by the service, with eligibility checked on the server.</p>
         </div>
         <div className="feature-grid">
-          <Link className="feature-card" href="/dashboard">
-            <span className="feature-icon icon-purple">◈</span><span className="card-kicker">01 / YOUR ACCOUNT</span>
-            <h3>Rewards dashboard</h3><p>Review your tracked balance, session information and account status.</p><span className="card-arrow">Explore dashboard ↗</span>
-          </Link>
-          <Link className="feature-card" href="/kyc">
-            <span className="feature-icon icon-green">◎</span><span className="card-kicker">02 / GET VERIFIED</span>
-            <h3>Verification journey</h3><p>Understand the identity verification steps used to prepare an account for claims.</p><span className="card-arrow">View KYC guide ↗</span>
-          </Link>
-          <Link className="feature-card" href="/referrals">
-            <span className="feature-icon icon-orange">↗</span><span className="card-kicker">03 / GROW TOGETHER</span>
-            <h3>Community referrals</h3><p>Find your referral tools and see how rewards are handled by the platform.</p><span className="card-arrow">Explore referrals ↗</span>
-          </Link>
+          <article className="feature-card">
+            <span className="feature-icon icon-purple">◈</span><span className="card-kicker">01 / SERVER TRACKING</span>
+            <h3>Rewards dashboard</h3><p>Account activity and reward balances are read from server records, not generated on your device.</p>
+          </article>
+          <article className="feature-card">
+            <span className="feature-icon icon-green">◎</span><span className="card-kicker">02 / IDENTITY REVIEW</span>
+            <h3>Human-reviewed KYC</h3><p>Identity checks support account verification. Automated screening can flag cases, but a human reviewer makes the final decision.</p>
+          </article>
+          <article className="feature-card">
+            <span className="feature-icon icon-orange">↗</span><span className="card-kicker">03 / COMMUNITY</span>
+            <h3>Referrals and tasks</h3><p>Referral attribution and administrator-published task rewards are governed by server-side rules.</p>
+          </article>
         </div>
       </section>
 
-      <section className="status-banner">
+      <section className="section-block project-details" id="project-details">
+        <div className="section-heading">
+          <div><span className="eyebrow">Project information</span><h2>Official details belong to the project team.</h2></div>
+          <p>Unpublished tokenomics, roadmap milestones and whitepaper content are intentionally not invented here.</p>
+        </div>
+        <div className="feature-grid">
+          <article className="feature-card">
+            <span className="card-kicker">TOKENOMICS</span>
+            <h3>Official token details</h3>
+            <p>Tokenomics information will be added after the project team publishes and verifies the details.</p>
+          </article>
+          <article className="feature-card">
+            <span className="card-kicker">ROADMAP</span>
+            <h3>Project milestones</h3>
+            <p>No roadmap commitments are published on this site yet.</p>
+          </article>
+          <article className="feature-card">
+            <span className="card-kicker">WHITEPAPER</span>
+            <h3>Project documentation</h3>
+            <p>The whitepaper will be linked here once an official version is provided.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="status-banner" id="project-status">
         <div className="status-banner-copy">
           <span className="eyebrow">Platform status</span><h2>Rewards are governed by the server.</h2>
           <p>Availability, eligibility and reward rules can change. Current platform settings are checked server-side; nothing on this site guarantees a token amount or payout.</p>

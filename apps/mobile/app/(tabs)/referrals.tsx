@@ -7,6 +7,13 @@ function value(data: ApiRecord | null, key: string) {
   return typeof item === "string" || typeof item === "number" ? String(item) : "—";
 }
 
+function referralList(data: ApiRecord | null) {
+  const referrals = data?.referrals;
+  return Array.isArray(referrals)
+    ? referrals.filter((item): item is ApiRecord => typeof item === "object" && item !== null && !Array.isArray(item))
+    : [];
+}
+
 export default function ReferralsScreen() {
   const [data, setData] = useState<ApiRecord | null>(null);
   const [error, setError] = useState("");
@@ -24,6 +31,7 @@ export default function ReferralsScreen() {
     }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
+  const referrals = referralList(data);
 
   return (
     <Screen>
@@ -40,9 +48,18 @@ export default function ReferralsScreen() {
       <Notice>Referral rewards are subject to server validation. Self-referrals and duplicate accounts are not eligible.</Notice>
       <Card>
         <Text variant="eyebrow">YOUR COMMUNITY</Text>
-        <Text>Successful referrals · {value(data, "successfulReferrals")}</Text>
-        <Text>Referral rewards · {value(data, "referralRewards")}</Text>
+        <Text>Joined through you · {referrals.length}</Text>
+        <Text>Visibility · {value(data, "visibility")}</Text>
       </Card>
+      {referrals.map((referral, index) => (
+        <Card key={typeof referral.id === "string" ? referral.id : `referral-${index}`}>
+          <Text>{typeof referral.displayName === "string" ? referral.displayName : "Community member"}</Text>
+          <Text variant="caption">
+            {typeof referral.joinedAt === "string" ? `Joined ${new Date(referral.joinedAt).toLocaleDateString()}` : "Joined date unavailable"}
+            {typeof referral.totalMined === "string" ? ` · ${referral.totalMined} DUYS mined` : ""}
+          </Text>
+        </Card>
+      ))}
       {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
       <Button label={loading ? "Loading..." : "Refresh referrals"} kind="secondary" onPress={() => void refresh()} disabled={loading} />
     </Screen>

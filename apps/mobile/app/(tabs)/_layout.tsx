@@ -1,16 +1,42 @@
-import { Tabs } from "expo-router";
-import { Text } from "react-native";
+import { useEffect, useState } from "react";
+import { router, Tabs } from "expo-router";
+import { Text, View } from "react-native";
 import { colors } from "../../components/ui";
+import { api } from "../../lib/api";
 
 const icons: Record<string, string> = {
   dashboard: "◈",
-  ads: "▶",
+  tasks: "✓",
   leaderboard: "★",
   referrals: "↗",
   profile: "●"
 };
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export default function TabLayout() {
+  const [authorized, setAuthorized] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void api.currentUser()
+      .then((result) => {
+        const user = isRecord(result.user) ? result.user : null;
+        if (active && typeof user?.countryCode === "string") setAuthorized(true);
+        else if (active) router.replace("/");
+      })
+      .catch(() => {
+        if (active) router.replace("/");
+      });
+    return () => { active = false; };
+  }, []);
+
+  if (!authorized) {
+    return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  }
+
   return (
     <Tabs
       screenOptions={({ route }) => ({
@@ -31,7 +57,7 @@ export default function TabLayout() {
       })}
     >
       <Tabs.Screen name="dashboard" options={{ title: "Home" }} />
-      <Tabs.Screen name="ads" options={{ title: "Ads" }} />
+      <Tabs.Screen name="tasks" options={{ title: "Tasks" }} />
       <Tabs.Screen name="leaderboard" options={{ title: "Ranks" }} />
       <Tabs.Screen name="referrals" options={{ title: "Invite" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />

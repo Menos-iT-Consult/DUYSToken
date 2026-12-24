@@ -34,7 +34,7 @@ export default function LeaderboardScreen() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const entries = records(data?.entries ?? data?.leaderboard ?? data?.users);
+  const entries = records(data?.individuals ?? data?.entries ?? data?.leaderboard ?? data?.users);
   return (
     <Screen>
       <PageHeader title="Leaderboard" subtitle="See how the community is progressing." />
@@ -46,7 +46,7 @@ export default function LeaderboardScreen() {
         <Card key={`${field(entry, ["id", "userId", "displayName"])}-${index}`} style={{ flexDirection: "row", alignItems: "center" }}>
           <Text style={{ width: 38, fontSize: 20, fontWeight: "800", color: "#b9f568" }}>#{field(entry, ["rank"]) === "—" ? index + 1 : field(entry, ["rank"])}</Text>
           <Text style={{ flex: 1, fontWeight: "700" }}>{field(entry, ["displayName", "handle", "name"])}</Text>
-          <Text style={{ color: "#a3b8aa" }}>{field(entry, ["totalRewards", "balance", "score"])}</Text>
+          <Text style={{ color: "#a3b8aa" }}>{field(entry, ["totalMined", "totalRewards", "balance", "score"])}</Text>
         </Card>
       )) : (
         <Card>

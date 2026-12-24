@@ -24,11 +24,11 @@ export default function DashboardScreen() {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  async function changeSession(action: "start" | "stop") {
+  async function changeSession(action: "start" | "claim") {
     setBusy(true);
     setError("");
     try {
-      const result = action === "start" ? await api.startSession() : await api.stopSession();
+      const result = action === "start" ? await api.startSession() : await api.claimSession();
       setData(result);
       await refresh();
     } catch (requestError) {
@@ -39,6 +39,7 @@ export default function DashboardScreen() {
   }
 
   const active = data?.active === true || data?.status === "ACTIVE";
+  const claimReady = data?.availableToClaim === true || data?.status === "READY_TO_CLAIM";
   return (
     <Screen>
       <PageHeader title="Your rewards" subtitle="A clear view of your server-tracked community session." />
@@ -51,12 +52,14 @@ export default function DashboardScreen() {
         <Text variant="body">
           {active
             ? "The server is tracking your eligible rewards. Your balance updates from verified server activity."
+            : claimReady
+              ? "Your server-tracked session is complete. Claim its reward to update your account balance."
             : "Start a rewards session to let the server track eligible activity."}
         </Text>
         <Button
-          label={busy ? "Updating..." : active ? "End session" : "Start session"}
-          onPress={() => void changeSession(active ? "stop" : "start")}
-          disabled={busy}
+          label={busy ? "Updating..." : active ? "Session in progress" : claimReady ? "Claim session reward" : "Start session"}
+          onPress={() => void changeSession(claimReady ? "claim" : "start")}
+          disabled={busy || active}
         />
       </Card>
       <Card>
@@ -64,6 +67,7 @@ export default function DashboardScreen() {
         <Text>DUYS balance · {display(data?.balance, "—")}</Text>
         <Text>Session status · {display(data?.status, data ? "Inactive" : "Not connected")}</Text>
         <Text>Session ends · {display(data?.endsAt, "—")}</Text>
+        <Text>Verified balance · {display(data?.verifiedBalance, "—")}</Text>
       </Card>
       <Card style={{ flexDirection: "row", gap: 10 }}>
         <Metric label="Total rewards" value={display(data?.totalRewards, "—")} />

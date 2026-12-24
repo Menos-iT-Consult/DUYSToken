@@ -33,6 +33,20 @@ export function signSessionToken(payload: JwtPayload, secret = process.env.NEXTA
   return `${unsigned}.${signature}`;
 }
 
+export async function getSessionUser(token: string): Promise<AuthenticatedUser | null> {
+  const payload = verifySessionToken(token);
+  if (!payload || typeof payload.sub !== "string" || !z.string().uuid().safeParse(payload.sub).success) {
+    return null;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: payload.sub },
+    select: { id: true, email: true, role: true, isBanned: true }
+  });
+  if (!user || user.isBanned) return null;
+  return { id: user.id, email: user.email, role: user.role };
+}
+
 function verifySessionToken(token: string): JwtPayload | null {
   const secret = process.env.NEXTAUTH_SECRET;
   if (!secret) throw new ApiError(503, "Session authentication is not configured", "auth_unavailable");
@@ -66,19 +80,11 @@ export async function requireUser(request: Request): Promise<AuthenticatedUser> 
     ?.slice("duys_session=".length);
   if (!token) throw new ApiError(401, "Authentication is required", "unauthenticated");
 
-  const payload = verifySessionToken(token);
-  if (!payload || typeof payload.sub !== "string" || !z.string().uuid().safeParse(payload.sub).success) {
+  const user = token ? await getSessionUser(token) : null;
+  if (!user) {
     throw new ApiError(401, "Session is invalid or expired", "invalid_session");
   }
-
-  const user = await prisma.user.findUnique({
-    where: { id: payload.sub },
-    select: { id: true, email: true, role: true, isBanned: true }
-  });
-  if (!user || user.isBanned) {
-    throw new ApiError(401, "Session is invalid or expired", "invalid_session");
-  }
-  return { id: user.id, email: user.email, role: user.role };
+  return user;
 }
 
 export async function requireRole(

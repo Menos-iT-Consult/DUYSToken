@@ -90,6 +90,8 @@ button, input { font: inherit; }
 .disclosure-mark { display: grid; flex: 0 0 21px; width: 21px; height: 21px; place-items: center; border: 1px solid #b9b1df; border-radius: 50%; color: #7866bb; font: 500 12px Georgia, serif; }
 .disclosure p { margin: 0; color: #77788a; font-size: 11px; line-height: 1.75; }
 .disclosure strong { color: #37374b; }
+#about, #how-it-works, #project-details, #project-status { scroll-margin-top: 24px; }
+.project-details { padding-top: 5px; }
 
 .page-stack { display: flex; flex-direction: column; gap: 24px; padding-top: 52px; }
 .page-intro { max-width: 760px; padding-bottom: 2px; }
@@ -194,10 +196,20 @@ button, input { font: inherit; }
 .auth-form input, .auth-form select { width: 100%; min-height: 45px; padding: 0 12px; border: 1px solid #e3e3eb; border-radius: 8px; outline: none; color: var(--ink); background: white; font-size: 12px; }
 .auth-form input:focus, .auth-form select:focus { border-color: #9c8af7; box-shadow: 0 0 0 3px #7658f51a; }
 .auth-form input::placeholder { color: #a4a6b1; }
+.password-input { position: relative; display: block; }
+.password-input input { padding-right: 47px; }
+.password-toggle { position: absolute; top: 50%; right: 7px; display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 0; border-radius: 7px; color: #777a8a; background: transparent; cursor: pointer; transform: translateY(-50%); }
+.password-toggle:hover { color: var(--purple); background: #f3f1ff; }
+.password-toggle svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .optional-label, .field-hint { color: #9295a3; font-size: 10px; font-weight: 400; }
 .field-hint { margin-top: -2px; }
 .auth-submit { width: 100%; margin-top: 3px; border: 0; cursor: pointer; }
 .auth-submit:disabled { opacity: .65; cursor: wait; transform: none; }
+.google-signin { display: grid; gap: 14px; margin-top: 17px; }
+.google-signin .button { width: 100%; justify-content: center; }
+.auth-divider { display: flex; align-items: center; gap: 12px; color: #9295a3; font-size: 10px; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+.google-mark { font: 800 17px Arial, sans-serif; color: #4285f4; }
 .auth-error { margin: 0; padding: 11px 12px; border: 1px solid #f1d4d1; border-radius: 8px; color: #9d4038; background: #fff8f7; font-size: 11px; line-height: 1.5; }
 .auth-bottom { margin: 21px 0 0; color: #858899; text-align: center; font-size: 11px; }
 .auth-bottom button { padding: 0; border: 0; color: var(--purple); background: none; cursor: pointer; font: inherit; font-weight: 700; }
@@ -262,6 +274,19 @@ button, input { font: inherit; }
 .admin-tile p { min-height: 39px; margin: 0; color: #858899; font-size: 10px; line-height: 1.55; }
 
 .platform-gates { display: grid; gap: 12px; }
+.config-group { padding-top: 16px; border-top: 1px solid var(--line); }
+.config-group h3 { margin: 0 0 8px; font: 700 13px Manrope, sans-serif; }
+.config-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 0; border-bottom: 1px solid #eeeef2; }
+.config-row > div:first-child { min-width: 0; }
+.config-row strong, .environment-status strong { font: 600 11px "DM Mono", monospace; overflow-wrap: anywhere; }
+.config-row p { margin: 5px 0 0; color: #858899; font-size: 10px; line-height: 1.6; }
+.config-editor { display: flex; flex: 0 0 min(48%, 360px); align-items: center; gap: 8px; }
+.config-editor input, .config-editor select { width: 100%; min-width: 0; min-height: 38px; padding: 0 10px; border: 1px solid #e3e3eb; border-radius: 8px; outline: none; background: white; font-size: 11px; }
+.config-editor input:focus, .config-editor select:focus { border-color: #9c8af7; box-shadow: 0 0 0 3px #7658f51a; }
+.environment-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; padding: 0; list-style: none; }
+.environment-status li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eeeef2; }
+.environment-status code { min-width: 0; color: #626578; font-size: 10px; overflow-wrap: anywhere; }
+.environment-status strong { flex: 0 0 auto; color: #4a8069; text-align: right; }
 .platform-gate-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px; border: 1px solid #efeff3; border-radius: 12px; background: #fdfdfe; }
 .platform-gate-card p { margin: 6px 0 9px; color: #777a8a; font-size: 11px; line-height: 1.65; }
 .platform-gate-card strong { color: #252735; font-size: 12px; }
@@ -350,6 +375,9 @@ button, input { font: inherit; }
   .admin-tile { padding: 12px; }
   .admin-tile h3 { font-size: 11px; }
   .platform-gate-card, .mining-task-submit { align-items: stretch; flex-direction: column; }
+  .config-row { align-items: stretch; flex-direction: column; gap: 9px; }
+  .config-editor { flex-basis: auto; }
+  .environment-status { grid-template-columns: 1fr; }
   .admin-task-card-heading, .mining-task-heading { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -4,6 +4,11 @@ import { AuthForm } from "../../components/auth-form";
 export const metadata: Metadata = { title: "Sign in or create an account" };
 
 export default function AuthPage() {
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() &&
+    process.env.GOOGLE_CLIENT_SECRET?.trim()
+  );
+
   return (
     <div className="auth-page">
       <section className="auth-intro">
@@ -15,7 +20,7 @@ export default function AuthPage() {
           <p>Rewards are tracked and verified server-side. This platform does not perform on-device cryptocurrency mining.</p>
         </div>
       </section>
-      <AuthForm />
+      <AuthForm googleEnabled={googleEnabled} />
     </div>
   );
 }

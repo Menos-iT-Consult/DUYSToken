@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Linking } from "react-native";
+import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
 import { Button, Card, Notice, PageHeader, Screen, Text } from "../../components/ui";
 
 const webUrl = process.env.EXPO_PUBLIC_WEB_URL;
+
+function isRecord(value: unknown): value is ApiRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 function display(data: ApiRecord | null, key: string) {
   const value = data?.[key];
@@ -18,7 +23,11 @@ export default function ProfileScreen() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      setData(await api.profile());
+      const response = await api.profile();
+      if (!isRecord(response.user)) {
+        throw new Error("The server returned an invalid profile.");
+      }
+      setData(response.user);
       setError("");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not load your profile.");
@@ -28,16 +37,25 @@ export default function ProfileScreen() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  async function openKyc() {
+  async function openPortal(path: string) {
     setError("");
     if (!webUrl) {
-      setError("Secure KYC portal is not configured. Set EXPO_PUBLIC_WEB_URL.");
+      setError("Secure account portal is not configured. Set EXPO_PUBLIC_WEB_URL.");
       return;
     }
     try {
-      await Linking.openURL(new URL("/kyc", webUrl).toString());
+      await Linking.openURL(new URL(path, webUrl).toString());
     } catch (openError) {
-      setError(openError instanceof Error ? openError.message : "Could not open the secure KYC portal.");
+      setError(openError instanceof Error ? openError.message : "Could not open the secure account portal.");
+    }
+  }
+
+  async function signOut() {
+    try {
+      await api.signOut();
+      router.replace("/");
+    } catch (signOutError) {
+      setError(signOutError instanceof Error ? signOutError.message : "Could not sign out.");
     }
   }
 
@@ -56,13 +74,19 @@ export default function ProfileScreen() {
         <Text variant="body">
           Submit your ID and selfie through the private DUYS web portal. Automated screening is optional and a human reviewer makes every final decision.
         </Text>
-        <Button label="Open secure KYC portal" onPress={() => void openKyc()} disabled={!webUrl} />
+        <Button label="Open secure KYC portal" onPress={() => void openPortal("/kyc")} disabled={!webUrl} />
+      </Card>
+      <Card>
+        <Text variant="eyebrow">CLAIMS</Text>
+        <Text variant="body">Review account claim eligibility and connect your verified wallet in the secure web portal.</Text>
+        <Button label="Open claims" kind="secondary" onPress={() => void openPortal("/claim")} disabled={!webUrl} />
       </Card>
       <Notice>
         Evidence is stored privately and removed according to the platform's configured retention policy. You can decline biometric screening and request manual review.
       </Notice>
       {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
       <Button label={loading ? "Loading profile..." : "Refresh profile"} kind="secondary" onPress={() => void refresh()} disabled={loading} />
+      <Button label="Sign out" kind="secondary" onPress={() => void signOut()} />
     </Screen>
   );
 }

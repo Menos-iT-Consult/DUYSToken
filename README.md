@@ -58,8 +58,17 @@ whenever an admin changes a database-backed setting.
 The authentication page is available at `/auth`. New accounts are created with
 email and password, then complete onboarding with a display name, country, and
 optional referral code. Login and signup sessions are signed, stored in an
-HttpOnly cookie, and use the database-backed `auth_session_duration_hours`
-setting. Seed the database before enabling account creation.
+HttpOnly cookie in the browser, and use the database-backed
+`auth_session_duration_hours` setting. The Expo app stores its bearer token using
+the platform secure store. Seed the database before enabling account creation.
+
+Google web sign-in requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the
+deployment environment and the matching callback URL
+`https://<your-domain>/api/auth/google/callback` registered with Google. For
+Expo native sign-in, configure the three `EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` values
+in EAS and the matching `GOOGLE_IOS_CLIENT_ID` and
+`GOOGLE_ANDROID_CLIENT_ID` audiences on the server. Client IDs are not secrets;
+OAuth client secrets stay server-side.
 
 ## Vercel deployment
 
@@ -89,6 +98,9 @@ setting. Seed the database before enabling account creation.
    applications, and `/admin/tasks` to publish tasks and configure each reward.
    Task rewards are credited once per user after an exact normalized reference-link
    match. This link check does not verify the social action itself.
+   `/admin/settings` also provides validated controls for database-backed runtime
+   settings. Its environment panel reports only whether selected Vercel variables
+   are present; secret values remain in Vercel and are not editable in the app.
 
 8. Configure the ad provider webhook:
 
