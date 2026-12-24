@@ -1,10 +1,10 @@
 ALTER TABLE "User"
-  ADD COLUMN "miningSessionId" UUID,
-  ADD COLUMN "miningStartIdempotencyKey" TEXT;
+  ADD COLUMN IF NOT EXISTS "miningSessionId" UUID,
+  ADD COLUMN IF NOT EXISTS "miningStartIdempotencyKey" TEXT;
 
-CREATE UNIQUE INDEX "User_miningSessionId_key" ON "User"("miningSessionId");
+CREATE UNIQUE INDEX IF NOT EXISTS "User_miningSessionId_key" ON "User"("miningSessionId");
 
-CREATE TABLE "WalletChallenge" (
+CREATE TABLE IF NOT EXISTS "WalletChallenge" (
   "id" UUID NOT NULL,
   "userId" UUID NOT NULL,
   "walletAddress" VARCHAR(42) NOT NULL,
@@ -15,12 +15,17 @@ CREATE TABLE "WalletChallenge" (
   CONSTRAINT "WalletChallenge_pkey" PRIMARY KEY ("id")
 );
 
-CREATE UNIQUE INDEX "WalletChallenge_nonce_key" ON "WalletChallenge"("nonce");
-CREATE INDEX "WalletChallenge_userId_createdAt_idx"
+CREATE UNIQUE INDEX IF NOT EXISTS "WalletChallenge_nonce_key" ON "WalletChallenge"("nonce");
+CREATE INDEX IF NOT EXISTS "WalletChallenge_userId_createdAt_idx"
   ON "WalletChallenge"("userId", "createdAt" DESC);
-CREATE INDEX "WalletChallenge_expiresAt_idx" ON "WalletChallenge"("expiresAt");
+CREATE INDEX IF NOT EXISTS "WalletChallenge_expiresAt_idx" ON "WalletChallenge"("expiresAt");
 
-ALTER TABLE "WalletChallenge"
-  ADD CONSTRAINT "WalletChallenge_userId_fkey"
-  FOREIGN KEY ("userId") REFERENCES "User"("id")
-  ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$
+BEGIN
+  ALTER TABLE "WalletChallenge"
+    ADD CONSTRAINT "WalletChallenge_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id")
+    ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
