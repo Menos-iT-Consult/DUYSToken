@@ -38,8 +38,8 @@ export async function GET() {
       .map((row, index) => ({
         rank: index + 1,
         countryCode: row.countryCode,
-        totalMined: row._sum.totalMined,
-        averageMinedPerUser: row._avg.totalMined,
+        totalMined: row._sum.totalMined?.toFixed(8) ?? "0",
+        averageMinedPerUser: row._avg.totalMined?.toFixed(8) ?? "0",
         userCount: row._count._all
       }));
 
@@ -49,8 +49,8 @@ export async function GET() {
         id: entry.id,
         displayName: entry.displayName ?? "Anonymous",
         countryCode: entry.countryCode,
-        totalMined: entry.totalMined,
-        verifiedBalance: entry.verifiedBalance
+        totalMined: entry.totalMined.toFixed(8),
+        verifiedBalance: entry.verifiedBalance.toFixed(8)
       })),
       countries,
       countryRankingMetric: metric

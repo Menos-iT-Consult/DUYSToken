@@ -35,6 +35,8 @@ export default function LeaderboardScreen() {
   useEffect(() => { void refresh(); }, [refresh]);
 
   const entries = records(data?.individuals ?? data?.entries ?? data?.leaderboard ?? data?.users);
+  const countries = records(data?.countries);
+  const metric = data?.countryRankingMetric;
   return (
     <Screen>
       <PageHeader title="Leaderboard" subtitle="See how the community is progressing." />
@@ -58,6 +60,16 @@ export default function LeaderboardScreen() {
           </Text>
         </Card>
       )}
+      {countries.length ? (
+        <Card>
+          <Text variant="eyebrow">COUNTRY RANKING</Text>
+          {countries.map((entry, index) => (
+            <Text key={field(entry, ["countryCode"])} style={{ marginTop: 7 }}>
+              #{field(entry, ["rank"]) === "—" ? index + 1 : field(entry, ["rank"])} · {field(entry, ["countryCode"])} · {field(entry, metric === "AVERAGE_PER_USER" ? ["averageMinedPerUser"] : ["totalMined"])} DUYS
+            </Text>
+          ))}
+        </Card>
+      ) : null}
       {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
       <Button label={loading ? "Refreshing..." : "Refresh rankings"} kind="secondary" onPress={() => void refresh()} disabled={loading} />
     </Screen>
