@@ -234,11 +234,31 @@ button, input { font: inherit; }
 .refresh-note { margin: -7px 0 0; color: #898c9a; font-size: 10px; line-height: 1.6; }
 .leaderboard-workspace { display: grid; gap: 14px; }
 .leaderboard-loading { padding: 28px; border: 1px solid var(--line); border-radius: 13px; color: #858899; background: #fff; font-size: 12px; }
+.global-mined-banner { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 150px; padding: 24px; border: 1px solid #2d48a5; border-radius: 18px; color: #fff; background: linear-gradient(145deg, #182a82, #2442a8); }
+.global-mined-banner div { display: grid; gap: 8px; }
+.global-mined-banner div:last-child { text-align: right; }
+.global-mined-banner span { color: #cbd6ff; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+.global-mined-banner strong { font: 900 clamp(24px, 4vw, 38px) Manrope, sans-serif; }
 .leaderboard-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .leaderboard-toolbar > span { color: #9295a3; font-size: 10px; }
 .leaderboard-count { color: #777a8a; font: 500 9px "DM Mono", monospace; }
 .ranking-list { display: grid; border-top: 1px solid #eeeef2; }
 .ranking-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 68px; border-bottom: 1px solid #eeeef2; }
+.ranking-list .ranking-row { grid-template-columns: 48px 42px minmax(0, 1fr) auto; }
+.ranking-list .ranking-row-country { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.ranking-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1px solid #e5e5eb; background: #f1efff; }
+.ranking-avatar-fallback { display: grid; place-items: center; color: #7658f5; font: 800 14px Manrope, sans-serif; }
+.ranking-country { display: inline-flex; align-items: center; gap: 7px; }
+.country-flag { width: 22px; height: 16px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px #e5e5eb; }
+.profile-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.profile-photo-area { display: flex; align-items: center; gap: 18px; }
+.profile-photo { width: 112px; height: 112px; border: 1px solid #e5e5eb; border-radius: 50%; object-fit: cover; background: #f1efff; }
+.profile-photo-fallback { display: grid; place-items: center; color: #7658f5; font: 900 36px Manrope, sans-serif; }
+.profile-photo-area input { display: none; }
+.profile-status-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.profile-status-row > div { display: grid; gap: 5px; }
+.profile-status-row span { color: #777a8a; font-size: 10px; }
+.profile-status-row strong { font-size: 12px; overflow-wrap: anywhere; }
 .ranking-row-1 { background: linear-gradient(90deg, #fff9e9 0, #fff 60%); }
 .ranking-row-2 { background: linear-gradient(90deg, #f3f5f8 0, #fff 60%); }
 .ranking-row-3 { background: linear-gradient(90deg, #fff3ed 0, #fff 60%); }
@@ -467,6 +487,8 @@ button, input { font: inherit; }
   .page-intro h1 { font-size: clamp(37px, 10vw, 50px); }
   .metric-grid, .leaderboard-summary { grid-template-columns: 1fr; gap: 9px; }
   .metric-card { min-height: 120px; }
+  .profile-layout { grid-template-columns: 1fr; }
+  .profile-status-row { align-items: stretch; flex-direction: column; }
   .panel { padding: 19px; }
   .claim-state, .admin-access { padding: 19px; gap: 12px; }
   .claim-state h2, .admin-access h2 { font-size: 17px; }

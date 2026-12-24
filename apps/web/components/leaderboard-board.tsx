@@ -10,6 +10,7 @@ type Individual = {
   countryCode: string | null;
   totalMined: string;
   verifiedBalance: string;
+  profilePhotoUrl: string | null;
 };
 
 type Country = {
@@ -23,6 +24,8 @@ type Country = {
 type LeaderboardData = {
   individuals: Individual[];
   countries: Country[];
+  globalMined: string;
+  activeUsers: number;
   countryRankingMetric: "TOTAL_MINED" | "AVERAGE_PER_USER";
 };
 
@@ -35,6 +38,18 @@ function formatNumber(value: string | number) {
   const number = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(number)) return "0";
   return number.toLocaleString(undefined, { maximumFractionDigits: 8 });
+}
+
+function countryFlag(code: string | null) {
+  if (!code) return null;
+  return (
+    <img
+      className="country-flag"
+      src={`https://flagcdn.com/${code.toLowerCase()}.svg`}
+      alt=""
+      loading="lazy"
+    />
+  );
 }
 
 export function LeaderboardBoard({
@@ -84,6 +99,16 @@ export function LeaderboardBoard({
           {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
+      <section className="global-mined-banner">
+        <div>
+          <span>Global mined DUYS</span>
+          <strong>{formatNumber(data?.globalMined ?? "0")} DUYS</strong>
+        </div>
+        <div>
+          <span>Active users</span>
+          <strong>{data?.activeUsers ?? 0}</strong>
+        </div>
+      </section>
 
       <div className="content-grid">
         <section className="panel">
@@ -96,9 +121,14 @@ export function LeaderboardBoard({
               {data.individuals.map((entry) => (
                 <article className={entry.rank <= 3 ? `ranking-row ranking-row-${entry.rank}` : "ranking-row"} key={entry.id}>
                   <span className="ranking-position">#{entry.rank}</span>
+                  {entry.profilePhotoUrl ? (
+                    <img className="ranking-avatar" src={entry.profilePhotoUrl} alt="" loading="lazy" />
+                  ) : (
+                    <span className="ranking-avatar ranking-avatar-fallback">{entry.displayName.slice(0, 1).toUpperCase()}</span>
+                  )}
                   <div className="ranking-person">
                     <strong>{entry.displayName}</strong>
-                    <small>{countryName(entry.countryCode)}</small>
+                    <small className="ranking-country">{countryFlag(entry.countryCode)}{countryName(entry.countryCode)}</small>
                   </div>
                   <div className="ranking-score">
                     <strong>{formatNumber(entry.totalMined)}</strong>
@@ -120,10 +150,10 @@ export function LeaderboardBoard({
           {data?.countries.length ? (
             <div className="ranking-list">
               {data.countries.map((entry) => (
-                <article className={entry.rank <= 3 ? `ranking-row ranking-row-${entry.rank}` : "ranking-row"} key={entry.countryCode}>
+                <article className={entry.rank <= 3 ? `ranking-row ranking-row-country ranking-row-${entry.rank}` : "ranking-row ranking-row-country"} key={entry.countryCode}>
                   <span className="ranking-position">#{entry.rank}</span>
                   <div className="ranking-person">
-                    <strong>{countryName(entry.countryCode)}</strong>
+                    <strong className="ranking-country">{countryFlag(entry.countryCode)}{countryName(entry.countryCode)}</strong>
                     <small>{entry.userCount} users</small>
                   </div>
                   <div className="ranking-score">

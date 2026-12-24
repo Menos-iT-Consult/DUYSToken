@@ -4,10 +4,15 @@ import { walletChallengeSchema } from "@duys/shared";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ApiError, getApplicationOrigin, jsonError, readJson } from "@/lib/api";
+import { getFreshSystemConfigValue } from "@/lib/system-config";
 
 export async function POST(request: Request) {
   try {
     const user = await requireUser(request);
+    const walletSubmissionEnabled = await getFreshSystemConfigValue("wallet_submission_enabled");
+    if (walletSubmissionEnabled !== true) {
+      throw new ApiError(403, "Wallet submission is currently locked by an administrator", "wallet_submission_locked");
+    }
     const input = walletChallengeSchema.parse(await readJson(request));
     const origin = getApplicationOrigin();
     let walletAddress: `0x${string}`;

@@ -22,6 +22,7 @@ export const SYSTEM_CONFIG_KEYS = [
   "country_lock_policy",
   "tge_claim_enabled",
   "kyc_enabled",
+  "wallet_submission_enabled",
   "require_kyc_for_claim",
   "require_wallet_for_claim",
   "min_claim_amount_duys",
@@ -61,6 +62,7 @@ export const SYSTEM_CONFIG_VALUE_TYPES = {
   country_lock_policy: "string",
   tge_claim_enabled: "boolean",
   kyc_enabled: "boolean",
+  wallet_submission_enabled: "boolean",
   require_kyc_for_claim: "boolean",
   require_wallet_for_claim: "boolean",
   min_claim_amount_duys: "number",
@@ -98,6 +100,7 @@ export const systemConfigValueSchemas = {
   country_lock_policy: z.enum(["LOCK_AFTER_ONBOARDING", "LOCK_AFTER_KYC", "ADMIN_ONLY"]),
   tge_claim_enabled: z.boolean(),
   kyc_enabled: z.boolean(),
+  wallet_submission_enabled: z.boolean(),
   require_kyc_for_claim: z.boolean(),
   require_wallet_for_claim: z.boolean(),
   min_claim_amount_duys: z.number().nonnegative(),
@@ -138,6 +141,7 @@ export type SystemConfig = {
     | "ADMIN_ONLY";
   tge_claim_enabled: boolean;
   kyc_enabled: boolean;
+  wallet_submission_enabled: boolean;
   require_kyc_for_claim: boolean;
   require_wallet_for_claim: boolean;
   min_claim_amount_duys: number;

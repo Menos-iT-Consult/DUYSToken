@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Linking } from "react-native";
+import { Image, Linking, View } from "react-native";
 import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
 import { Button, Card, Notice, PageHeader, Screen, Text } from "../../components/ui";
@@ -64,7 +64,14 @@ export default function ProfileScreen() {
       <PageHeader title="Your profile" subtitle="Manage your account and identity verification." />
       <Card>
         <Text variant="eyebrow">ACCOUNT</Text>
+        {typeof data?.profilePhotoKey === "string" && (
+          <Image
+            source={{ uri: `${(process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}/api/profile/photo/${String(data.id)}` }}
+            style={{ width: 96, height: 96, borderRadius: 48, alignSelf: "center", marginBottom: 8 }}
+          />
+        )}
         <Text>Display name · {display(data, "displayName")}</Text>
+        <Text>Username · {display(data, "username")}</Text>
         <Text>Country · {display(data, "countryCode")}</Text>
         <Text>Email · {display(data, "email")}</Text>
       </Card>
@@ -79,6 +86,7 @@ export default function ProfileScreen() {
       <Card>
         <Text variant="eyebrow">CLAIMS</Text>
         <Text variant="body">Review account claim eligibility and connect your verified wallet in the secure web portal.</Text>
+        <Text>Wallet · {display(data, "walletAddress")}</Text>
         <Button label="Open claims" kind="secondary" onPress={() => void openPortal("/claim")} disabled={!webUrl} />
       </Card>
       <Notice>

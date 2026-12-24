@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { dispatchToast } from "./toast";
 
-type Gate = "tge_claim_enabled" | "kyc_enabled";
+type Gate = "tge_claim_enabled" | "kyc_enabled" | "wallet_submission_enabled";
 type GateState = Partial<Record<Gate, boolean>>;
 
 async function jsonResponse(response: Response) {
@@ -24,10 +24,10 @@ export function AdminPlatformControls() {
     try {
       const body = await jsonResponse(await fetch("/api/admin/config", { cache: "no-store" }));
       const values: GateState = {};
-      for (const key of ["tge_claim_enabled", "kyc_enabled"] as const) {
+      for (const key of ["tge_claim_enabled", "kyc_enabled", "wallet_submission_enabled"] as const) {
         const row = body.configs.find((item: { key: string }) => item.key === key);
         if (!row || typeof row.valueJson !== "boolean") {
-          throw new Error(`The ${key === "kyc_enabled" ? "KYC" : "claims"} switch is not configured.`);
+          throw new Error(`The ${key === "kyc_enabled" ? "KYC" : key === "wallet_submission_enabled" ? "wallet submission" : "claims"} switch is not configured.`);
         }
         values[key] = row.valueJson;
       }
@@ -46,7 +46,7 @@ export function AdminPlatformControls() {
   }, []);
 
   async function setGate(key: Gate, enabled: boolean) {
-    const label = key === "kyc_enabled" ? "KYC" : "claims";
+    const label = key === "kyc_enabled" ? "KYC" : key === "wallet_submission_enabled" ? "wallet submission" : "claims";
     if (!enabled && !window.confirm(`Close ${label} for new user submissions?`)) return;
     setBusy(key);
     setError("");
@@ -76,7 +76,8 @@ export function AdminPlatformControls() {
       {notice && <p className="kyc-notice" role="status">{notice}</p>}
       {([
         ["tge_claim_enabled", "On-chain claims", "Controls whether users can prepare new claim signatures. Existing signatures remain valid until their configured expiry."],
-        ["kyc_enabled", "KYC applications", "Controls new KYC drafts, upload URLs, and submissions. Already-submitted applications remain available to reviewers."]
+        ["kyc_enabled", "KYC applications", "Controls new KYC drafts, upload URLs, and submissions. Already-submitted applications remain available to reviewers."],
+        ["wallet_submission_enabled", "Wallet submission", "Locked until opened by an administrator. When closed, users cannot submit or verify a wallet."]
       ] as const).map(([key, title, description]) => (
         <article className="platform-gate-card" key={key}>
           <div>

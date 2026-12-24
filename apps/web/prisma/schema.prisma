@@ -78,6 +78,7 @@ model User {
   oauthProvider        String?
   oauthSubject         String?
   displayName          String?
+  profilePhotoKey      String?
   referralCode         String              @unique
   referredById         String?             @db.Uuid
   referredBy           User?               @relation("UserReferrals", fields: [referredById], references: [id])

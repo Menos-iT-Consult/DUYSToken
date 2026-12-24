@@ -33,6 +33,7 @@ const CONFIG_SEEDS: ConfigSeed[] = [
   { key: "country_lock_policy", value: "LOCK_AFTER_ONBOARDING", valueType: "string", category: "Leaderboards & Country", description: "Country reassignment lock policy." },
   { key: "tge_claim_enabled", value: false, valueType: "boolean", category: "KYC, Claims & Platform Gates", description: "Whether on-chain claims are enabled." },
   { key: "kyc_enabled", value: true, valueType: "boolean", category: "KYC, Claims & Platform Gates", description: "Whether new KYC applications and evidence submissions are enabled." },
+  { key: "wallet_submission_enabled", value: false, valueType: "boolean", category: "KYC, Claims & Platform Gates", description: "Whether users may submit and verify wallet addresses." },
   { key: "require_kyc_for_claim", value: true, valueType: "boolean", category: "KYC, Claims & Platform Gates", description: "Require approved KYC for claims." },
   { key: "require_wallet_for_claim", value: true, valueType: "boolean", category: "KYC, Claims & Platform Gates", description: "Require verified wallet for claims." },
   { key: "min_claim_amount_duys", value: 10, valueType: "number", category: "KYC, Claims & Platform Gates", description: "Minimum claimable balance." },
