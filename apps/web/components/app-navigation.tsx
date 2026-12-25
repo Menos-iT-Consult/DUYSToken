@@ -186,7 +186,7 @@ export function AppNavigation({
     ? [
         { href: "/dashboard", label: "Home", icon: "dashboard" },
         { href: "/tasks", label: "Tasks", icon: "tasks" },
-        { href: "/dashboard#mine", label: "Mine", icon: "mine" },
+        { href: "/dashboard", label: "Mine", icon: "mine" },
         { href: "/referrals", label: "Team", icon: "referrals" },
         { href: "/profile", label: "Profile", icon: "admin" }
       ]
@@ -261,7 +261,6 @@ export function AppNavigation({
               onClick={(event) => {
                 if (item.label !== "Mine") return;
                 event.preventDefault();
-                router.push(item.href);
                 void activateMining();
               }}
             >

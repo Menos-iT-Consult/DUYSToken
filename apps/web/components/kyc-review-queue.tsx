@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SiteIcon } from "./page-ui";
 
 type KycEntry = {
   id: string;
@@ -116,7 +117,7 @@ export function KycReviewQueue() {
       {error && <p className="auth-error" role="alert">{error}</p>}
       {notice && <p className="kyc-notice" role="status">{notice}</p>}
       {loading ? <section className="panel">Loading review queue…</section> : entries.length === 0 ? (
-        <section className="panel"><div className="empty-state"><span className="empty-icon">K</span><h3>No applications in this queue</h3><p>New submissions will appear after the applicant completes evidence upload.</p></div></section>
+        <section className="panel"><div className="empty-state"><span className="empty-icon"><SiteIcon name="shield" /></span><h3>No applications in this queue</h3><p>New submissions will appear after the applicant completes evidence upload.</p></div></section>
       ) : entries.map((entry) => {
         const [color, label] = badge(entry.screeningStatus, entry.screeningFindings);
         const findings = entry.screeningFindings && typeof entry.screeningFindings === "object"

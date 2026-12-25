@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteIcon } from "../components/page-ui";
 import { getSystemConfig } from "../lib/system-config";
 
 export const dynamic = "force-dynamic";
@@ -44,15 +45,15 @@ export default async function HomePage() {
         </div>
         <div className="feature-grid">
           <article className="feature-card">
-            <span className="feature-icon icon-purple">D</span><span className="card-kicker">01 / SERVER TRACKING</span>
+            <span className="feature-icon icon-purple"><SiteIcon name="server" /></span><span className="card-kicker">01 / SERVER TRACKING</span>
             <h3>Rewards dashboard</h3><p>Account activity and reward balances are read from server records, not generated on your device.</p>
           </article>
           <article className="feature-card">
-            <span className="feature-icon icon-green">K</span><span className="card-kicker">02 / IDENTITY REVIEW</span>
+            <span className="feature-icon icon-green"><SiteIcon name="shield" /></span><span className="card-kicker">02 / IDENTITY REVIEW</span>
             <h3>Human-reviewed KYC</h3><p>Identity checks support account verification. Automated screening can flag cases, but a human reviewer makes the final decision.</p>
           </article>
           <article className="feature-card">
-            <span className="feature-icon icon-orange">C</span><span className="card-kicker">03 / COMMUNITY</span>
+            <span className="feature-icon icon-orange"><SiteIcon name="community" /></span><span className="card-kicker">03 / COMMUNITY</span>
             <h3>Referrals and tasks</h3><p>Referral attribution and administrator-published task rewards are governed by server-side rules.</p>
           </article>
         </div>
@@ -95,7 +96,7 @@ export default async function HomePage() {
       </section>
 
       <section className="disclosure">
-        <span className="disclosure-mark">i</span>
+        <span className="disclosure-mark"><SiteIcon name="info" /></span>
         <p><strong>Rewards disclosure.</strong> $DUYS rewards are calculated, verified and recorded by the server according to current system configuration and applicable eligibility checks. This site does not mine cryptocurrency on your device. Displayed rewards are not a promise of value, and claims may require additional verification or remain unavailable.</p>
       </section>
     </>

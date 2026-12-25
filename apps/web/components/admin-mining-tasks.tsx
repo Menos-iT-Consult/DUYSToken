@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { SiteIcon } from "./page-ui";
 
 const taskTypes = [
   ["FOLLOW_ACCOUNT", "Follow an account"],
@@ -161,7 +162,7 @@ export function AdminMiningTasks() {
           <button className="button button-small button-secondary" type="button" onClick={() => void loadTasks()} disabled={loading}>Refresh</button>
         </div>
         {loading ? <section className="panel">Loading tasks…</section> : tasks.length === 0 ? (
-          <section className="panel"><div className="empty-state"><span className="empty-icon">T</span><h3>No mining tasks yet</h3><p>Create a task above to publish it to users.</p></div></section>
+          <section className="panel"><div className="empty-state"><span className="empty-icon"><SiteIcon name="tasks" /></span><h3>No mining tasks yet</h3><p>Create a task above to publish it to users.</p></div></section>
         ) : tasks.map((task) => (
           <article className="admin-task-card panel" key={task.id}>
             <div className="admin-task-card-heading">

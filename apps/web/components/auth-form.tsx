@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CountryPicker } from "./country-picker";
+import { SiteIcon } from "./page-ui";
 import { dispatchToast } from "./toast";
 
 type AuthMode = "login" | "signup";
@@ -219,7 +220,7 @@ export function AuthForm({ googleEnabled }: { googleEnabled: boolean }) {
         <div className="google-signin">
           <span className="auth-divider">or</span>
           <a className="button button-secondary" href={`/api/auth/google/start?next=${encodeURIComponent(nextPath)}${referralCode ? `&ref=${encodeURIComponent(referralCode)}` : ""}`}>
-            <span className="google-mark" aria-hidden="true">G</span>
+            <span className="google-mark"><SiteIcon name="google" /></span>
             Continue with Google
           </a>
         </div>

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { formatMiningRate, MINING_RESTART_AFTER_HOURS } from "@duys/shared";
-import { Panel, RewardsDisclosure } from "./page-ui";
+import { formatMiningRate, getTimeBasedGreeting } from "@duys/shared";
+import { SiteIcon } from "./page-ui";
 import { dispatchToast } from "./toast";
 import { VerifiedBadge } from "./verified-badge";
 
@@ -51,13 +51,23 @@ export function AccountMiningDashboard(props: Props) {
   const [error, setError] = useState("");
   const [timeLeft, setTimeLeft] = useState("");
   const [liveNow, setLiveNow] = useState(Date.now());
+  const [greeting, setGreeting] = useState("Good day");
   const [referralCount, setReferralCount] = useState(0);
   const [referrals, setReferrals] = useState<Array<{ id: string; displayName: string; profilePhotoUrl?: string }>>([]);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
   const claimRefreshRequested = useRef(false);
+  const balanceTrackRef = useRef<HTMLDivElement>(null);
+  const [balanceSlide, setBalanceSlide] = useState(0);
 
   useEffect(() => {
     const timer = window.setInterval(() => setLiveNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const updateGreeting = () => setGreeting(getTimeBasedGreeting(new Date()));
+    updateGreeting();
+    const timer = window.setInterval(updateGreeting, 60000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -154,6 +164,8 @@ export function AccountMiningDashboard(props: Props) {
     ? `@${props.username.replace(/^@/, "")}`
     : props.displayName || "DUYS member";
   const balanceText = liveBalance.toLocaleString("en-US", { maximumFractionDigits: 8 });
+  const verifiedBalance = Number(session?.verifiedBalance ?? "0").toLocaleString("en-US", { maximumFractionDigits: 8 });
+  const totalRewards = Number(session?.totalRewards ?? "0").toLocaleString("en-US", { maximumFractionDigits: 8 });
 
   return (
     <div className="reference-dashboard">
@@ -163,7 +175,7 @@ export function AccountMiningDashboard(props: Props) {
         <div className="reference-profile-main">
           <img src={props.profilePhotoUrl ?? "/avatar-placeholder.svg"} alt="" />
           <div>
-            <span>Good morning,</span>
+            <span>{greeting},</span>
             <strong className="verified-name">
               {profileName}
               {props.kycStatus === "APPROVED" && <VerifiedBadge size={17} />}
@@ -176,29 +188,76 @@ export function AccountMiningDashboard(props: Props) {
       </header>
 
       <section className="reference-balance">
-        <span className="reference-balance-label">Current balance</span>
-        <Link className="reference-balance-info" href="/stats" aria-label="Learn about server-tracked rewards" title="Rewards are tracked by the DUYS server.">
-          i
-        </Link>
-        <div className="reference-balance-amount">
-          <span className="reference-balance-up" aria-hidden="true">↑</span>
-          <strong>{loading ? "Loading..." : balanceText}</strong>
-          <span className="reference-balance-unit">DUYS</span>
+        <div
+          id="reference-balance-track"
+          className="reference-balance-track"
+          ref={balanceTrackRef}
+          role="region"
+          aria-label="Scrollable balance summary"
+          tabIndex={0}
+          onScroll={(event) => {
+            const width = event.currentTarget.clientWidth;
+            if (width > 0) {
+              const nextSlide = Math.round(event.currentTarget.scrollLeft / width);
+              setBalanceSlide((currentSlide) => currentSlide === nextSlide ? currentSlide : nextSlide);
+            }
+          }}
+        >
+          <div className="reference-balance-page" role="group" aria-roledescription="slide" aria-label="Current balance">
+            <span className="reference-balance-label">Current balance</span>
+            <Link className="reference-balance-info" href="/stats" aria-label="Learn about server-tracked rewards" title="Rewards are tracked by the DUYS server.">
+              <SiteIcon name="info" />
+            </Link>
+            <div className="reference-balance-amount">
+              <span className="reference-balance-up" aria-hidden="true">↑</span>
+              <strong>{loading ? "Loading..." : balanceText}</strong>
+              <span className="reference-balance-unit">DUYS</span>
+            </div>
+            <div className="reference-balance-footer">
+              <p>
+                <small>Earning rate</small>
+                <b>+{formatMiningRate(session?.ratePerHour ?? "0")} <span>DUYS/h</span></b>
+              </p>
+              <p>
+                <small>Time left</small>
+                <b aria-label={`Time left: ${timeLeft || (ready ? "Ready to claim" : "No active session")}`}>
+                  {timeLeft || (ready ? "Ready to claim" : "Inactive")}
+                </b>
+              </p>
+            </div>
+          </div>
+          <div className="reference-balance-page" role="group" aria-roledescription="slide" aria-label="Verified rewards summary">
+            <span className="reference-balance-label">Verified balance</span>
+            <div className="reference-balance-amount">
+              <strong>{loading ? "Loading..." : verifiedBalance}</strong>
+              <span className="reference-balance-unit">DUYS</span>
+            </div>
+            <div className="reference-balance-footer">
+              <p><small>Total rewards</small><b>{totalRewards} <span>DUYS</span></b></p>
+              <p><small>Sessions</small><b>{(session?.sessionClaims ?? 0).toLocaleString()}</b></p>
+            </div>
+          </div>
         </div>
-        <div className="reference-balance-footer">
-          <p>
-            <small>Earning rate</small>
-            <b>+{formatMiningRate(session?.ratePerHour ?? "0")} <span>DUYS/h</span></b>
-          </p>
-          <p>
-            <small>Time left</small>
-            <b aria-label={`Time left: ${timeLeft || (ready ? "Ready to claim" : "No active session")}`}>
-              {timeLeft || (ready ? "Ready to claim" : "Inactive")}
-            </b>
-          </p>
-        </div>
-        <div className="reference-balance-pagination" aria-hidden="true">
-          <i /><i /><i />
+        <div className="reference-balance-pagination" role="group" aria-label="Balance summary pages">
+          {[0, 1].map((slide) => (
+            <button
+              key={slide}
+              type="button"
+              aria-label={`Show balance summary ${slide + 1}`}
+              aria-controls="reference-balance-track"
+              aria-pressed={balanceSlide === slide}
+              className={balanceSlide === slide ? "active" : ""}
+              onClick={() => {
+                const track = balanceTrackRef.current;
+                if (track) {
+                  track.scrollTo({
+                    left: slide * track.clientWidth,
+                    behavior: "smooth"
+                  });
+                }
+              }}
+            />
+          ))}
         </div>
       </section>
 
@@ -260,27 +319,6 @@ export function AccountMiningDashboard(props: Props) {
         </div>
       </section>
 
-      <div id="mine" className="reference-mine-panel">
-        <Panel title="Mining session" description={timeLeft ? `Time remaining: ${timeLeft}` : "Server-tracked reward session"}>
-          <div className="reference-session-actions">
-            <div>
-              <span>Current status</span>
-              <strong>{active ? "Mining" : ready ? "Ready to claim" : "Inactive"}</strong>
-            </div>
-            <p className="reference-mining-hint">
-              {active && session?.restartEligible
-                ? "Tap Mine in the bottom navigation to restart your session."
-                : active
-                  ? `Mining can be restarted after ${MINING_RESTART_AFTER_HOURS} hours from the bottom navigation.`
-                  : ready
-                    ? "Tap Mine in the bottom navigation to collect your reward."
-                    : "Tap Mine in the bottom navigation to start mining."}
-            </p>
-          </div>
-        </Panel>
-      </div>
-
-      <RewardsDisclosure />
     </div>
   );
 }

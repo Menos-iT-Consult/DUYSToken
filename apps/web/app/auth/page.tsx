@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthForm } from "../../components/auth-form";
+import { SiteIcon } from "../../components/page-ui";
 
 export const metadata: Metadata = { title: "Sign in or create an account" };
 
@@ -16,7 +17,7 @@ export default function AuthPage() {
         <h1>Good things grow <span>together.</span></h1>
         <p>Sign in to continue, or create an account to join the community rewards platform.</p>
         <div className="auth-note">
-          <span aria-hidden="true">i</span>
+          <span><SiteIcon name="info" /></span>
           <p>Rewards are tracked and verified server-side. This platform does not perform on-device cryptocurrency mining.</p>
         </div>
       </section>

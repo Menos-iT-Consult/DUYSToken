@@ -44,7 +44,7 @@ export function Text({ variant, style, children, ...props }: TextProps) {
   return <NativeText {...props} style={[{ color: colors.text }, variant ? variants[variant] : null, style]}>{children}</NativeText>;
 }
 
-export type AppIconName = "home" | "tasks" | "mine" | "team" | "profile";
+export type AppIconName = "home" | "tasks" | "mine" | "team" | "profile" | "info";
 
 export function AppIcon({
   name,
@@ -87,6 +87,15 @@ export function AppIcon({
       <View style={{ width: size, height: size, borderWidth: stroke, borderColor: color, borderRadius: size, alignItems: "center", justifyContent: "center" }}>
         {line("check-short", size * 0.3, stroke, size * 0.22, size * 0.52, "45deg")}
         {line("check-long", size * 0.48, stroke, size * 0.39, size * 0.43, "-48deg")}
+      </View>
+    );
+  }
+
+  if (name === "info") {
+    return (
+      <View style={{ width: size, height: size, borderWidth: stroke, borderColor: color, borderRadius: size / 2 }}>
+        <View style={{ position: "absolute", top: size * 0.2, left: size / 2 - stroke / 2, width: stroke, height: stroke, borderRadius: stroke, backgroundColor: color }} />
+        <View style={{ position: "absolute", top: size * 0.42, left: size / 2 - stroke / 2, width: stroke, height: size * 0.36, borderRadius: stroke, backgroundColor: color }} />
       </View>
     );
   }

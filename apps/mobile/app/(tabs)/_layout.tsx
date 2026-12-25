@@ -158,7 +158,7 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="dashboard" options={{ title: "Home" }} />
       <Tabs.Screen name="tasks" options={{ title: "Tasks" }} />
-      <Tabs.Screen name="mine" options={{ title: "Mine" }} listeners={{ tabPress: () => { void activateMining(); } }} />
+      <Tabs.Screen name="mine" options={{ title: "Mine" }} listeners={{ tabPress: (event) => { event.preventDefault(); void activateMining(); } }} />
       <Tabs.Screen name="team" options={{ title: "Team" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
       <Tabs.Screen name="leaderboard" options={{ href: null }} />

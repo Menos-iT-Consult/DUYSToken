@@ -22,7 +22,7 @@ export default async function AdminClaimsPage() {
       <PageIntro eyebrow="Restricted operations" title="Claims monitor" description="Review claim signatures and processing status. Use the platform claim API for execution." />
       <Panel title="Recent claim transactions" description={`${claims.length} most recent records`}>
         {claims.length === 0 ? (
-          <EmptyState icon="C" title="No claim transactions" description="Signed claims will appear here after an eligible account prepares one." />
+          <EmptyState icon="claims" title="No claim transactions" description="Signed claims will appear here after an eligible account prepares one." />
         ) : (
           <div className="detail-list">
             {claims.map((claim) => (

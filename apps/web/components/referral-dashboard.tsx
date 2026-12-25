@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Panel } from "./page-ui";
+import { Panel, SiteIcon } from "./page-ui";
 import { dispatchToast } from "./toast";
 import { VerifiedBadge } from "./verified-badge";
 
@@ -115,7 +115,7 @@ export function ReferralDashboard({
         {loading ? (
           <p className="task-board-status">Loading referral activity…</p>
         ) : referrals.length === 0 ? (
-          <div className="empty-state"><span className="empty-icon">R</span><h3>No referrals yet</h3><p>Share your invite link to build your referral community.</p></div>
+          <div className="empty-state"><span className="empty-icon"><SiteIcon name="referrals" /></span><h3>No referrals yet</h3><p>Share your invite link to build your referral community.</p></div>
         ) : (
           <div className="detail-list">
             {referrals.map((referral) => (

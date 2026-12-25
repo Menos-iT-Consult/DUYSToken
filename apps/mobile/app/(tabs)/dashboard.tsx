@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
-import { formatMiningRate } from "@duys/shared";
+import { formatMiningRate, getTimeBasedGreeting } from "@duys/shared";
 import { api, ApiRecord } from "../../lib/api";
 import { AppIcon, Button, Screen, Text, VerifiedBadge } from "../../components/ui";
 
@@ -26,6 +26,9 @@ export default function DashboardScreen() {
   const [team, setTeam] = useState<ApiRecord[]>([]);
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now());
+  const [balancePageWidth, setBalancePageWidth] = useState(0);
+  const [balanceSlide, setBalanceSlide] = useState(0);
+  const balanceCarouselRef = useRef<ScrollView>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -102,7 +105,7 @@ export default function DashboardScreen() {
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text variant="body" style={{ color: "#181a23", marginTop: 0, lineHeight: 20 }}>Good morning,</Text>
+            <Text variant="body" style={{ color: "#181a23", marginTop: 0, lineHeight: 20 }}>{getTimeBasedGreeting(new Date(now))},</Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Text numberOfLines={1} variant="title" style={{ fontSize: 17 }}>{username}</Text>
               {profile?.kycStatus === "APPROVED" && <VerifiedBadge size={17} />}
@@ -120,43 +123,91 @@ export default function DashboardScreen() {
         </Pressable>
       </View>
 
-      <View style={{ alignSelf: "stretch", marginHorizontal: -22, paddingHorizontal: 22, paddingTop: 27, paddingBottom: 30, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderBottomLeftRadius: 42, borderBottomRightRadius: 42, backgroundColor: "#09052f", alignItems: "center", gap: 15 }}>
-        <Text variant="eyebrow" style={{ color: "#e5e3f5", fontSize: 13, letterSpacing: 0.3 }}>CURRENT BALANCE</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Balance information"
-          onPress={() => router.push("/stats")}
-          style={{ position: "absolute", right: 28, top: 75, width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: "#31c98a", alignItems: "center", justifyContent: "center" }}
+      <View style={{ alignSelf: "stretch", marginHorizontal: -22, paddingHorizontal: 22, paddingTop: 27, paddingBottom: 30, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderBottomLeftRadius: 42, borderBottomRightRadius: 42, backgroundColor: "#09052f", alignItems: "center", gap: 15, overflow: "hidden" }}>
+        <ScrollView
+          ref={balanceCarouselRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          style={{ width: "100%" }}
+          contentContainerStyle={{ width: "200%" }}
+          onLayout={(event) => setBalancePageWidth(event.nativeEvent.layout.width)}
+          onMomentumScrollEnd={(event) => {
+            const pageWidth = event.nativeEvent.layoutMeasurement.width;
+            if (pageWidth > 0) setBalanceSlide(Math.round(event.nativeEvent.contentOffset.x / pageWidth));
+          }}
         >
-          <Text style={{ color: "#31c98a", fontSize: 17, fontWeight: "800" }}>i</Text>
-        </Pressable>
-        <View style={{ width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}>
-          <View style={{ width: 34, height: 34, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#20c98a" }}>
-            <Text style={{ color: "#fff", fontSize: 26, lineHeight: 29, fontWeight: "900" }}>↑</Text>
-          </View>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: "#fff", fontSize: 36, lineHeight: 43, fontWeight: "900", letterSpacing: -1.3 }}>
-            {balanceText}
-          </Text>
-          <Text style={{ color: "#fff", fontFamily: "serif", fontSize: 18 }}>DUYS</Text>
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 25, backgroundColor: "#292552", maxWidth: "100%" }}>
-          <View style={{ flexShrink: 1 }}>
-            <Text numberOfLines={1} variant="caption" style={{ color: "#fff", fontSize: 8 }}>EARNING RATE</Text>
-            <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: "#31db9b", fontSize: 15, fontWeight: "900" }}>+{formatMiningRate(rateValue)}</Text>
-              <Text style={{ color: "#fff", fontSize: 10 }}>DUYS/h</Text>
+          <View style={{ width: "50%", alignItems: "center", gap: 15 }}>
+            <Text variant="eyebrow" style={{ color: "#e5e3f5", fontSize: 13, letterSpacing: 0.3 }}>CURRENT BALANCE</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Balance information"
+              onPress={() => router.push("/stats")}
+              style={{ position: "absolute", right: 7, top: 47, width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: "#31c98a", alignItems: "center", justifyContent: "center" }}
+            >
+              <AppIcon name="info" color="#31c98a" size={15} />
+            </Pressable>
+            <View style={{ width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}>
+              <View style={{ width: 34, height: 34, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#20c98a" }}>
+                <Text style={{ color: "#fff", fontSize: 26, lineHeight: 29, fontWeight: "900" }}>↑</Text>
+              </View>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: "#fff", fontSize: 36, lineHeight: 43, fontWeight: "900", letterSpacing: -1.3 }}>
+                {balanceText}
+              </Text>
+              <Text style={{ color: "#fff", fontFamily: "serif", fontSize: 18 }}>DUYS</Text>
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 25, backgroundColor: "#292552", maxWidth: "100%" }}>
+              <View style={{ flexShrink: 1 }}>
+                <Text numberOfLines={1} variant="caption" style={{ color: "#fff", fontSize: 8 }}>EARNING RATE</Text>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: "#31db9b", fontSize: 15, fontWeight: "900" }}>+{formatMiningRate(rateValue)}</Text>
+                  <Text style={{ color: "#fff", fontSize: 10 }}>DUYS/h</Text>
+                </View>
+              </View>
+              <View style={{ width: 1, height: 25, backgroundColor: "#ffffff40" }} />
+              <View style={{ flexShrink: 1, alignItems: "center" }}>
+                <Text numberOfLines={1} variant="caption" style={{ color: "#d4d1ed", fontSize: 8 }}>TIME LEFT</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`Time left: ${timeLeft}`} style={{ color: "#fff", fontSize: 11, fontWeight: "800" }}>
+                  {active ? timeLeft : claimReady ? "Ready" : "Inactive"}
+                </Text>
+              </View>
             </View>
           </View>
-          <View style={{ width: 1, height: 25, backgroundColor: "#ffffff40" }} />
-          <View style={{ flexShrink: 1, alignItems: "center" }}>
-            <Text numberOfLines={1} variant="caption" style={{ color: "#d4d1ed", fontSize: 8 }}>TIME LEFT</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`Time left: ${timeLeft}`} style={{ color: "#fff", fontSize: 11, fontWeight: "800" }}>
-              {active ? timeLeft : claimReady ? "Ready" : "Inactive"}
-            </Text>
+          <View style={{ width: "50%", alignItems: "center", justifyContent: "center", gap: 15 }}>
+            <Text variant="eyebrow" style={{ color: "#e5e3f5", fontSize: 13 }}>VERIFIED BALANCE</Text>
+            <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "center", gap: 8 }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: "#fff", fontSize: 34, fontWeight: "900" }}>
+                {display(data?.verifiedBalance, "0")}
+              </Text>
+              <Text style={{ color: "#fff", fontFamily: "serif", fontSize: 17 }}>DUYS</Text>
+            </View>
+            <View style={{ width: "100%", flexDirection: "row", justifyContent: "center", gap: 18, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 25, backgroundColor: "#292552" }}>
+              <View style={{ alignItems: "center", flex: 1 }}>
+                <Text variant="caption" style={{ color: "#d4d1ed", fontSize: 8 }}>TOTAL REWARDS</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: "#31db9b", fontSize: 13, fontWeight: "900" }}>{display(data?.totalRewards, "0")} DUYS</Text>
+              </View>
+              <View style={{ width: 1, backgroundColor: "#ffffff40" }} />
+              <View style={{ alignItems: "center", flex: 1 }}>
+                <Text variant="caption" style={{ color: "#d4d1ed", fontSize: 8 }}>SESSIONS</Text>
+                <Text style={{ color: "#fff", fontSize: 13, fontWeight: "900" }}>{display(data?.sessionClaims, "0")}</Text>
+              </View>
+            </View>
           </View>
-        </View>
-        <View style={{ flexDirection: "row", gap: 6, marginTop: 3 }} accessibilityElementsHidden>
-          {[0, 1, 2].map((dot) => <View key={dot} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dot === 0 ? "#fff" : "#ffffff60" }} />)}
+        </ScrollView>
+        <View style={{ flexDirection: "row", gap: 6, marginTop: 3 }}>
+          {[0, 1].map((slide) => (
+            <Pressable
+              key={slide}
+              accessibilityRole="button"
+              accessibilityLabel={`Show balance summary ${slide + 1}`}
+              accessibilityState={{ selected: balanceSlide === slide }}
+              disabled={!balancePageWidth}
+              onPress={() => balanceCarouselRef.current?.scrollTo({ x: slide * balancePageWidth, animated: true })}
+              style={{ width: 12, height: 12, alignItems: "center", justifyContent: "center" }}
+            >
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: balanceSlide === slide ? "#fff" : "#ffffff60" }} />
+            </Pressable>
+          ))}
         </View>
       </View>
 

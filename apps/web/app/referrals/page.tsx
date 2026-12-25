@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro, Panel, RewardsDisclosure } from "../../components/page-ui";
+import { PageIntro, Panel, RewardsDisclosure, SiteIcon } from "../../components/page-ui";
 import { ReferralDashboard } from "../../components/referral-dashboard";
 import { getSystemConfig } from "../../lib/system-config";
 import { requirePageUser } from "../../lib/page-auth";
@@ -48,7 +48,7 @@ export default async function ReferralsPage() {
           <Link className="text-link" href="/dashboard">Go to dashboard</Link>
         </Panel>
       </div>
-      <div className="notice-card"><span className="notice-icon">i</span><p><strong>Transparent rewards.</strong> Referral rewards, where eligible, are recorded and verified by the server. Rewards can be adjusted by current platform configuration and terms.</p></div>
+      <div className="notice-card"><span className="notice-icon"><SiteIcon name="info" /></span><p><strong>Transparent rewards.</strong> Referral rewards, where eligible, are recorded and verified by the server. Rewards can be adjusted by current platform configuration and terms.</p></div>
       <RewardsDisclosure />
     </div>
   );

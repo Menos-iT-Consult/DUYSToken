@@ -141,6 +141,7 @@ export function LeaderboardBoard({
             <div className="stats-user-list">
               {data.individuals.map((entry) => (
                 <article key={entry.id}>
+                  <span className="stats-rank" aria-label={`Rank ${entry.rank}`}>#{entry.rank}</span>
                   {entry.profilePhotoUrl ? (
                     <img src={entry.profilePhotoUrl} alt="" />
                   ) : (
@@ -165,6 +166,7 @@ export function LeaderboardBoard({
             <div className="stats-country-list">
               {data.countries.map((entry) => (
                 <article key={entry.countryCode}>
+                  <span className="stats-rank" aria-label={`Rank ${entry.rank}`}>#{entry.rank}</span>
                   {countryFlag(entry.countryCode)}
                   <strong>{countryName(entry.countryCode)}</strong>
                   <span>{formatNumber(metric === "AVERAGE_PER_USER" ? entry.averageMinedPerUser : entry.totalMined)} DUYS</span>

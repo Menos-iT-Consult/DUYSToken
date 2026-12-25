@@ -189,6 +189,11 @@ export function ProfileManager({
             </button>
           </div>
         </Panel>
+        <Panel title="Account access" description="End your current DUYS session on this device.">
+          <form action="/api/auth/logout" method="post">
+            <button className="button button-secondary" type="submit">Sign out</button>
+          </form>
+        </Panel>
       </div>
       <RewardsDisclosure />
     </div>
