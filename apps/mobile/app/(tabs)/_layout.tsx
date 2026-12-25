@@ -52,9 +52,16 @@ export default function TabLayout() {
           paddingTop: 8
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
-        tabBarIcon: ({ color }) => (
-          <Text style={{ color, fontSize: 17, fontWeight: "700" }}>{icons[route.name]}</Text>
-        )
+        tabBarIcon: ({ color, focused }) => {
+          if (route.name === "mine") {
+            return (
+              <View style={{ width: 58, height: 58, marginTop: -28, borderRadius: 18, backgroundColor: "#2747c8", borderWidth: 5, borderColor: "#f7f8fc", alignItems: "center", justifyContent: "center", transform: [{ rotate: "45deg" }] }}>
+                <Text style={{ color: "#fff", fontSize: 20, fontWeight: "900", transform: [{ rotate: "-45deg" }] }}>S</Text>
+              </View>
+            );
+          }
+          return <Text style={{ color: focused ? "#2747c8" : color, fontSize: 12, fontWeight: "800" }}>{icons[route.name]}</Text>;
+        }
       })}
     >
       <Tabs.Screen name="dashboard" options={{ title: "Home" }} />

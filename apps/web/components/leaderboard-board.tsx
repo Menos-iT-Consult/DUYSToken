@@ -64,6 +64,7 @@ export function LeaderboardBoard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [metric, setMetric] = useState(initialMetric);
+  const [viewMode, setViewMode] = useState<"users" | "coins">("users");
 
   async function load() {
     setLoading(true);
@@ -94,28 +95,28 @@ export function LeaderboardBoard({
   return (
     <div className="leaderboard-workspace">
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <div className="leaderboard-toolbar">
-        <span>{loading ? "Refreshing rankings…" : "Rankings updated live"}</span>
-        <button className="button button-small button-secondary" type="button" disabled={loading} onClick={() => void load()}>
-          {loading ? "Refreshing…" : "Refresh"}
-        </button>
-      </div>
-      <section className="global-mined-banner">
-        <div>
-          <span>Global mined DUYS</span>
-          <strong>{formatNumber(data?.globalMined ?? "0")} DUYS</strong>
-        </div>
+      <header className="stats-mobile-header">
+        <button className="stats-back" type="button" onClick={() => window.history.back()} aria-label="Go back">←</button>
+        <strong>Stats</strong>
+        <span />
+      </header>
+      <section className="stats-summary-banner">
         <div>
           <span>Active users</span>
           <strong>{data?.activeUsers ?? 0}</strong>
         </div>
+        <div>
+          <span>Total coins</span>
+          <strong>{formatNumber(data?.globalMined ?? "0")} DUYS</strong>
+        </div>
       </section>
-      {data?.userGrowth?.length && (
-        <section className="panel user-growth-panel">
-          <div className="panel-heading">
-            <div><h2>User growth</h2><p>New users over the last 7 days</p></div>
-            <span className="leaderboard-count">7 days</span>
-          </div>
+      <section className="stats-white-panel">
+        <div className="stats-mode-switch" aria-label="Stats view">
+          <button type="button" className={viewMode === "users" ? "active" : ""} onClick={() => setViewMode("users")}>Total users</button>
+          <button type="button" className={viewMode === "coins" ? "active" : ""} onClick={() => setViewMode("coins")}>Total coins</button>
+        </div>
+        <div className="stats-growth-heading"><h2>{viewMode === "users" ? "USER GROWTH" : "COIN GROWTH"}</h2><span>7 days</span></div>
+        {data?.userGrowth?.length && (
           <div className="growth-chart">
             {data.userGrowth.map((entry) => {
               const max = Math.max(1, ...data.userGrowth.map((item) => item.users));
@@ -128,67 +129,48 @@ export function LeaderboardBoard({
               );
             })}
           </div>
+        )}
+      </section>
+
+      {viewMode === "users" ? (
+        <section className="stats-top-users">
+          <div className="stats-top-heading"><h2>TOP USERS</h2><button type="button" onClick={() => void load()}>see all</button></div>
+          {data?.individuals.length ? (
+            <div className="stats-user-list">
+              {data.individuals.map((entry) => (
+                <article key={entry.id}>
+                  {entry.profilePhotoUrl ? (
+                    <img src={entry.profilePhotoUrl} alt="" />
+                  ) : (
+                    <img src="/avatar-placeholder.svg" alt="" />
+                  )}
+                  <strong>{entry.displayName}</strong>
+                  <span>{formatNumber(entry.totalMined)} DUYS</span>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state"><h3>No ranked users yet</h3></div>
+          )}
+        </section>
+      ) : (
+        <section className="stats-top-users">
+          <div className="stats-top-heading"><h2>TOP COUNTRIES</h2><span>{data?.countries.length ?? 0} countries</span></div>
+          {data?.countries.length ? (
+            <div className="stats-country-list">
+              {data.countries.map((entry) => (
+                <article key={entry.countryCode}>
+                  {countryFlag(entry.countryCode)}
+                  <strong>{countryName(entry.countryCode)}</strong>
+                  <span>{formatNumber(metric === "AVERAGE_PER_USER" ? entry.averageMinedPerUser : entry.totalMined)} DUYS</span>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state"><h3>No country rankings yet</h3></div>
+          )}
         </section>
       )}
-
-      <div className="content-grid">
-        <section className="panel">
-          <div className="panel-heading">
-            <div><h2>Community leaderboard</h2><p>Highest server-tracked DUYS totals</p></div>
-            <span className="leaderboard-count">{data?.individuals.length ?? 0} users</span>
-          </div>
-          {data?.individuals.length ? (
-            <div className="ranking-list">
-              {data.individuals.map((entry) => (
-                <article className={entry.rank <= 3 ? `ranking-row ranking-row-${entry.rank}` : "ranking-row"} key={entry.id}>
-                  <span className="ranking-position">#{entry.rank}</span>
-                  {entry.profilePhotoUrl ? (
-                    <img className="ranking-avatar" src={entry.profilePhotoUrl} alt="" loading="lazy" />
-                  ) : (
-                    <img className="ranking-avatar" src="/avatar-placeholder.svg" alt="" loading="lazy" />
-                  )}
-                  <div className="ranking-person">
-                    <strong>{entry.displayName}</strong>
-                    <small className="ranking-country">{countryFlag(entry.countryCode)}{countryName(entry.countryCode)}</small>
-                  </div>
-                  <div className="ranking-score">
-                    <strong>{formatNumber(entry.totalMined)}</strong>
-                    <small>DUYS tracked</small>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state"><span className="empty-icon">D</span><h3>No ranked users yet</h3><p>Users with recorded DUYS rewards will appear here.</p></div>
-          )}
-        </section>
-
-        <section className="panel">
-          <div className="panel-heading">
-            <div><h2>Country leaderboard</h2><p>{metric === "AVERAGE_PER_USER" ? "Average tracked rewards per user" : "Total tracked rewards"}</p></div>
-            <span className="leaderboard-count">{data?.countries.length ?? 0} countries</span>
-          </div>
-          {data?.countries.length ? (
-            <div className="ranking-list">
-              {data.countries.map((entry) => (
-                <article className={entry.rank <= 3 ? `ranking-row ranking-row-country ranking-row-${entry.rank}` : "ranking-row ranking-row-country"} key={entry.countryCode}>
-                  <span className="ranking-position">#{entry.rank}</span>
-                  <div className="ranking-person">
-                    <strong className="ranking-country">{countryFlag(entry.countryCode)}{countryName(entry.countryCode)}</strong>
-                    <small>{entry.userCount} users</small>
-                  </div>
-                  <div className="ranking-score">
-                    <strong>{formatNumber(metric === "AVERAGE_PER_USER" ? entry.averageMinedPerUser : entry.totalMined)}</strong>
-                    <small>{metric === "AVERAGE_PER_USER" ? "DUYS average" : "DUYS total"}</small>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state"><span className="empty-icon">C</span><h3>No country rankings yet</h3><p>Countries with onboarded users and recorded rewards will appear here.</p></div>
-          )}
-        </section>
-      </div>
     </div>
   );
 }

@@ -50,6 +50,7 @@ export function AccountMiningDashboard(props: Props) {
   const [timeLeft, setTimeLeft] = useState("");
   const [liveNow, setLiveNow] = useState(Date.now());
   const [referralCount, setReferralCount] = useState(0);
+  const [referrals, setReferrals] = useState<Array<{ id: string; displayName: string; profilePhotoUrl?: string }>>([]);
   const [globalRank, setGlobalRank] = useState<number | null>(null);
   const claimRefreshRequested = useRef(false);
 
@@ -96,6 +97,12 @@ export function AccountMiningDashboard(props: Props) {
       const leaderboard = await leaderboardResponse.json();
       const mining = await sessionResponse.json();
       setReferralCount(Array.isArray(referrals.referrals) ? referrals.referrals.length : 0);
+      setReferrals(Array.isArray(referrals.referrals)
+        ? referrals.referrals.map((entry: { id: string; displayName: string }) => ({
+            id: entry.id,
+            displayName: entry.displayName
+          }))
+        : []);
       const profileResponse = await fetch("/api/auth/me", { cache: "no-store" });
       const profile = await profileResponse.json();
       if (Array.isArray(leaderboard.individuals) && profile?.user?.id) {
@@ -216,7 +223,7 @@ export function AccountMiningDashboard(props: Props) {
 
       <section className="reference-overview">
         <h2>Overview</h2>
-        <div className="reference-overview-grid">
+        <div className="reference-overview-grid" role="region" aria-label="Scrollable overview cards">
           <article>
             <div className="reference-card-heading"><span>Ambassador</span><b>Level {props.kycStatus === "APPROVED" ? "17" : "1"}</b></div>
             <div className="reference-card-stats"><p><small>Referrals</small><strong>{referralCount}</strong></p><p><small>Global rank</small><strong>{globalRank ? `#${globalRank}` : "-"}</strong></p></div>
@@ -226,6 +233,11 @@ export function AccountMiningDashboard(props: Props) {
             <div className="reference-card-heading"><span>Refer</span></div>
             <p><small>Team users</small><strong>{referralCount}</strong></p>
             <small>View team activity</small>
+          </article>
+          <article>
+            <div className="reference-card-heading"><span>Mining</span><b>{session?.active ? "Live" : "Ready"}</b></div>
+            <p><small>Sessions claimed</small><strong>{session?.sessionClaims ?? 0}</strong></p>
+            <small>Server-tracked activity</small>
           </article>
         </div>
       </section>
@@ -238,9 +250,18 @@ export function AccountMiningDashboard(props: Props) {
       <section className="reference-team">
         <div className="reference-section-heading"><h2>Team</h2><Link href="/referrals">View team</Link></div>
         <div className="reference-team-strip">
-          {[0, 1, 2, 3].map((item) => (
-            <img key={item} src="/avatar-placeholder.svg" alt="" />
-          ))}
+          {referrals.length ? referrals.map((member) => (
+            <Link key={member.id} href="/referrals" className="reference-team-member" title={member.displayName}>
+              <img src={member.profilePhotoUrl ?? "/avatar-placeholder.svg"} alt="" />
+              <small>{member.displayName}</small>
+            </Link>
+          )) : (
+            <Link href="/referrals" className="reference-team-member">
+              <img src="/avatar-placeholder.svg" alt="" />
+              <small>Invite</small>
+            </Link>
+          )}
+          <Link href="/referrals" className="reference-team-more">More</Link>
         </div>
       </section>
 
