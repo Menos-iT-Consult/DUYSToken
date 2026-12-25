@@ -61,25 +61,28 @@ export default async function HomePage() {
 
       <section className="section-block project-details" id="project-details">
         <div className="section-heading">
-          <div><span className="eyebrow">Project information</span><h2>Official details belong to the project team.</h2></div>
-          <p>Unpublished tokenomics, roadmap milestones and whitepaper content are intentionally not invented here.</p>
+          <div><span className="eyebrow">Project documents</span><h2>Read the DUYS drafts.</h2></div>
+          <p>These discussion drafts describe the current product, proposed token allocation, and milestone plan. Proposals are not approved commitments.</p>
         </div>
         <div className="feature-grid">
-          <article className="feature-card">
+          <Link className="feature-card project-document-card" href="/tokenomics">
             <span className="card-kicker">TOKENOMICS</span>
-            <h3>Official token details</h3>
-            <p>Tokenomics information will be added after the project team publishes and verifies the details.</p>
-          </article>
-          <article className="feature-card">
+            <h3>Supply and proposed allocation</h3>
+            <p>Review contract facts, the proposed distribution, release assumptions, and reward-budget risks.</p>
+            <span className="card-arrow">Read tokenomics →</span>
+          </Link>
+          <Link className="feature-card project-document-card" href="/roadmap">
             <span className="card-kicker">ROADMAP</span>
-            <h3>Project milestones</h3>
-            <p>No roadmap commitments are published on this site yet.</p>
-          </article>
-          <article className="feature-card">
+            <h3>Milestones and release gates</h3>
+            <p>See proposed work from platform hardening through testnet validation and launch readiness.</p>
+            <span className="card-arrow">Read roadmap →</span>
+          </Link>
+          <Link className="feature-card project-document-card" href="/whitepaper">
             <span className="card-kicker">WHITEPAPER</span>
-            <h3>Project documentation</h3>
-            <p>The whitepaper will be linked here once an official version is provided.</p>
-          </article>
+            <h3>Platform and token overview</h3>
+            <p>Learn how server-tracked rewards, eligibility, and on-chain claims fit together.</p>
+            <span className="card-arrow">Read whitepaper →</span>
+          </Link>
         </div>
       </section>
 

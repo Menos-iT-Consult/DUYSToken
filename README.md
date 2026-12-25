@@ -4,6 +4,15 @@ Monorepo for the $DUYS server-side cloud rewards platform.
 
 > This application tracks server-side rewards sessions. It does not perform on-device cryptocurrency mining.
 
+## Project documents
+
+These are discussion drafts; proposed token allocations and roadmap milestones
+are not approved launch commitments:
+
+- [DUYS Whitepaper](./docs/whitepaper.md)
+- [Roadmap](./docs/roadmap.md)
+- [Tokenomics](./docs/tokenomics.md)
+
 ## Structure
 
 ```text
