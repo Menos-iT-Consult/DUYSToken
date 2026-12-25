@@ -18,6 +18,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export default function TabLayout() {
   const [authorized, setAuthorized] = useState(false);
+  const [mineRestartEligible, setMineRestartEligible] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -33,6 +34,24 @@ export default function TabLayout() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (!authorized) return;
+    let active = true;
+    const refresh = () => {
+      void api.dashboard()
+        .then((data) => {
+          if (active) setMineRestartEligible(data.restartEligible === true);
+        })
+        .catch(() => undefined);
+    };
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [authorized]);
+
   if (!authorized) {
     return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   }
@@ -42,7 +61,7 @@ export default function TabLayout() {
       <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: "#74798d",
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
           backgroundColor: "#ffffff",
@@ -55,12 +74,12 @@ export default function TabLayout() {
         tabBarIcon: ({ color, focused }) => {
           if (route.name === "mine") {
             return (
-              <View style={{ width: 58, height: 58, marginTop: -28, borderRadius: 18, backgroundColor: "#2747c8", borderWidth: 5, borderColor: "#f7f8fc", alignItems: "center", justifyContent: "center", transform: [{ rotate: "45deg" }] }}>
+              <View style={{ width: 58, height: 58, marginTop: -28, borderRadius: 18, backgroundColor: mineRestartEligible ? "#F4C542" : "#2747C8", borderWidth: 5, borderColor: "#f7f8fc", alignItems: "center", justifyContent: "center", transform: [{ rotate: "45deg" }] }}>
                 <Text style={{ color: "#fff", fontSize: 20, fontWeight: "900", transform: [{ rotate: "-45deg" }] }}>S</Text>
               </View>
             );
           }
-          return <Text style={{ color: focused ? "#2747c8" : color, fontSize: 12, fontWeight: "800" }}>{icons[route.name]}</Text>;
+          return <Text style={{ color: "#74798d", opacity: focused ? 1 : 0.65, fontSize: 11, fontWeight: "800" }}>{icons[route.name]}</Text>;
         }
       })}
     >

@@ -2,9 +2,15 @@ import { getEffectiveRates } from "@duys/shared";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ApiError, jsonError, readJson, requiredConfigValue, isFiniteNumber } from "@/lib/api";
-import { miningIdempotencySchema } from "@duys/shared";
 import { getSystemConfig } from "@/lib/system-config";
 import { decimalString, lockRewardLedger, lockUser } from "@/lib/transactions";
+import { z } from "zod";
+import { randomUUID } from "node:crypto";
+
+const restartClaimSchema = z.object({
+  idempotencyKey: z.string().trim().min(8).max(128),
+  restart: z.boolean().optional()
+});
 
 export async function POST(request: Request) {
   try {
@@ -12,7 +18,7 @@ export async function POST(request: Request) {
     if (user.role === "SUPER_ADMIN") {
       throw new ApiError(403, "Super administrators cannot run mining sessions", "admin_mining_disabled");
     }
-    const { idempotencyKey } = miningIdempotencySchema.parse(await readJson(request));
+    const { idempotencyKey, restart } = restartClaimSchema.parse(await readJson(request));
     const config = await getSystemConfig();
     const threshold = requiredConfigValue(
       config as unknown as Record<string, unknown>,
@@ -23,6 +29,11 @@ export async function POST(request: Request) {
       config as unknown as Record<string, unknown>,
       "maintenance_mode",
       (value): value is boolean => typeof value === "boolean"
+    );
+    const durationHours = requiredConfigValue(
+      config as unknown as Record<string, unknown>,
+      "session_duration_hours",
+      (value): value is number => isFiniteNumber(value) && value > 0
     );
     const baseRate = requiredConfigValue(
       config as unknown as Record<string, unknown>,
@@ -76,12 +87,22 @@ export async function POST(request: Request) {
       }
 
       const key = replayKey;
-      if (!current.sessionStartedAt || !current.sessionEndsAt || current.sessionEndsAt > new Date()) {
+      if (!current.sessionStartedAt || !current.sessionEndsAt) {
         throw new ApiError(409, "Mining session has not ended", "session_not_ended");
       }
-      const durationHours =
-        (current.sessionEndsAt.getTime() - current.sessionStartedAt.getTime()) / (60 * 60 * 1000);
-      if (!Number.isFinite(durationHours) || durationHours <= 0) {
+      const now = new Date();
+      const elapsedHours =
+        (now.getTime() - current.sessionStartedAt.getTime()) / (60 * 60 * 1000);
+      if (!restart && current.sessionEndsAt > now) {
+        throw new ApiError(409, "Mining session has not ended", "session_not_ended");
+      }
+      if (restart && elapsedHours < 12) {
+        throw new ApiError(409, "Mine will become ready after 12 hours", "restart_not_ready");
+      }
+      const rewardedDuration = restart
+        ? elapsedHours
+        : (current.sessionEndsAt.getTime() - current.sessionStartedAt.getTime()) / (60 * 60 * 1000);
+      if (!Number.isFinite(rewardedDuration) || rewardedDuration <= 0) {
         throw new ApiError(409, "Mining session duration is invalid", "invalid_session");
       }
 
@@ -89,7 +110,7 @@ export async function POST(request: Request) {
         SELECT COALESCE(SUM("totalMined"), 0)::text AS total FROM "User"
       `;
       const rates = getEffectiveRates(totals[0]?.total ?? "0", configValue);
-      const amount = rates.miningRatePerHour * durationHours;
+      const amount = rates.miningRatePerHour * rewardedDuration;
       if (!Number.isFinite(amount) || amount <= 0) {
         throw new ApiError(503, "Mining reward is unavailable", "reward_unavailable");
       }
@@ -109,17 +130,18 @@ export async function POST(request: Request) {
         data: {
           unverifiedBalance: { increment: value },
           totalMined: { increment: value },
-          isMining: false,
-          miningSessionId: null,
-          sessionStartedAt: null,
-          sessionEndsAt: null,
+          isMining: restart,
+          miningSessionId: restart ? randomUUID() : null,
+          miningStartIdempotencyKey: restart ? replayKey : null,
+          sessionStartedAt: restart ? now : null,
+          sessionEndsAt: restart ? new Date(now.getTime() + durationHours * 60 * 60 * 1000) : null,
           adsWatchedInSession: 0
         }
       });
-      return { amount: log.amount, replay: false };
+      return { amount: log.amount, replay: false, restarted: restart };
     }, { isolationLevel: "Serializable" });
 
-    return Response.json({ amount: result.amount, replay: result.replay });
+    return Response.json({ amount: result.amount, replay: result.replay, restarted: "restarted" in result ? result.restarted : false });
   } catch (error) {
     return jsonError(error);
   }

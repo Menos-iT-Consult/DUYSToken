@@ -76,6 +76,10 @@ export async function GET(request: Request) {
     const now = new Date();
     const active = account.isMining && account.sessionEndsAt !== null && account.sessionEndsAt > now;
     const availableToClaim = account.isMining && account.sessionEndsAt !== null && account.sessionEndsAt <= now;
+    const elapsedHours = account.isMining && account.sessionStartedAt
+      ? Math.max(0, (now.getTime() - account.sessionStartedAt.getTime()) / (60 * 60 * 1000))
+      : 0;
+    const restartEligible = account.isMining && elapsedHours >= 12;
 
     return Response.json({
       active,
@@ -94,7 +98,9 @@ export async function GET(request: Request) {
       taskCompletions,
       adViews,
       sessionStartedAt: account.sessionStartedAt?.toISOString() ?? null,
-      endsAt: account.sessionEndsAt?.toISOString() ?? null
+      endsAt: account.sessionEndsAt?.toISOString() ?? null,
+      elapsedHours,
+      restartEligible
     });
   } catch (error) {
     return jsonError(error);

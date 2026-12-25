@@ -45,7 +45,7 @@ export function Screen({ children }: PropsWithChildren) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
-        contentContainerStyle={{ padding: 22, paddingBottom: 36, gap: 16 }}
+        contentContainerStyle={{ padding: 22, paddingBottom: 104, gap: 16 }}
         keyboardShouldPersistTaps="handled"
       >
         {children}
@@ -325,4 +325,21 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle: strin
 
 export function StatusLine({ children }: { children: ReactNode }) {
   return <Text variant="caption">{children}</Text>;
+}
+
+export function VerifiedBadge({ size = 16 }: { size?: number }) {
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: "#21A66A",
+        alignItems: "center",
+        justifyContent: "center"
+      }}
+    >
+      <Text style={{ color: "#fff", fontSize: Math.max(8, size * 0.6), lineHeight: size, fontWeight: "900" }}>V</Text>
+    </View>
+  );
 }

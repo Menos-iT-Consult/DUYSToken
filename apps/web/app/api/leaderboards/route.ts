@@ -16,7 +16,7 @@ export async function GET() {
         where: { isBanned: false, role: { not: "SUPER_ADMIN" } },
         orderBy: [{ totalMined: "desc" }, { id: "asc" }],
         take: limit,
-        select: { id: true, username: true, displayName: true, countryCode: true, profilePhotoKey: true, totalMined: true, verifiedBalance: true }
+        select: { id: true, username: true, displayName: true, countryCode: true, profilePhotoKey: true, kycStatus: true, totalMined: true, verifiedBalance: true }
       }),
       prisma.user.groupBy({
         by: ["countryCode"],
@@ -73,6 +73,7 @@ export async function GET() {
         displayName: entry.username ?? entry.displayName ?? "Anonymous",
         countryCode: entry.countryCode,
         profilePhotoUrl: entry.profilePhotoKey ? `/api/profile/photo/${entry.id}` : null,
+        kycStatus: entry.kycStatus,
         totalMined: entry.totalMined.toFixed(8),
         verifiedBalance: entry.verifiedBalance.toFixed(8)
       })),

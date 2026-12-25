@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ISO_COUNTRIES } from "@duys/shared";
+import { VerifiedBadge } from "./verified-badge";
 
 type Individual = {
   rank: number;
@@ -11,6 +12,7 @@ type Individual = {
   totalMined: string;
   verifiedBalance: string;
   profilePhotoUrl: string | null;
+  kycStatus: "APPROVED" | "NOT_STARTED" | "PENDING" | "REJECTED";
 };
 
 type Country = {
@@ -144,7 +146,10 @@ export function LeaderboardBoard({
                   ) : (
                     <img src="/avatar-placeholder.svg" alt="" />
                   )}
-                  <strong>{entry.displayName}</strong>
+                  <strong className="verified-name">
+                    {entry.displayName}
+                    {entry.kycStatus === "APPROVED" && <VerifiedBadge size={14} />}
+                  </strong>
                   <span>{formatNumber(entry.totalMined)} DUYS</span>
                 </article>
               ))}

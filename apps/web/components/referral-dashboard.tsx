@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { Panel } from "./page-ui";
 import { dispatchToast } from "./toast";
+import { VerifiedBadge } from "./verified-badge";
 
 type Referral = {
   id: string;
   displayName: string;
+  kycStatus?: "APPROVED" | "NOT_STARTED" | "PENDING" | "REJECTED";
   totalMined?: string;
   joinedAt: string;
 };
@@ -118,7 +120,13 @@ export function ReferralDashboard({
           <div className="detail-list">
             {referrals.map((referral) => (
               <div className="detail-row" key={referral.id}>
-                <div><strong>{referral.displayName}</strong><small>Joined {new Date(referral.joinedAt).toLocaleDateString()}</small></div>
+                <div>
+                  <strong className="verified-name">
+                    {referral.displayName}
+                    {referral.kycStatus === "APPROVED" && <VerifiedBadge size={14} />}
+                  </strong>
+                  <small>Joined {new Date(referral.joinedAt).toLocaleDateString()}</small>
+                </div>
                 <strong>{referral.totalMined ? `${referral.totalMined} DUYS tracked` : "Tracked privately"}</strong>
               </div>
             ))}

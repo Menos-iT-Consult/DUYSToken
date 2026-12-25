@@ -13,6 +13,9 @@ export async function GET(request: Request) {
       select: {
         id: true,
         displayName: true,
+        username: true,
+        kycStatus: true,
+        profilePhotoKey: true,
         referralVisibility: true,
         totalMined: true,
         createdAt: true
@@ -29,7 +32,9 @@ export async function GET(request: Request) {
         id: referral.id,
         displayName: referral.referralVisibility === ReferralVisibility.ANONYMOUS
           ? "Anonymous"
-          : referral.displayName ?? "Anonymous",
+          : referral.username ?? referral.displayName ?? "Anonymous",
+        kycStatus: referral.kycStatus,
+        profilePhotoUrl: referral.profilePhotoKey ? `/api/profile/photo/${referral.id}` : null,
         totalMined: referral.referralVisibility === ReferralVisibility.ANONYMOUS
           ? undefined
           : referral.totalMined.toFixed(8),

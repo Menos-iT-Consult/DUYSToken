@@ -3,6 +3,7 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { dispatchToast } from "./toast";
 import { PageIntro, Panel, RewardsDisclosure } from "./page-ui";
+import { VerifiedBadge } from "./verified-badge";
 
 type Profile = {
   id: string;
@@ -135,7 +136,9 @@ export function ProfileManager({
 
   return (
     <div className="page-stack">
-      <PageIntro eyebrow="Your account" title={profile.username ?? profile.displayName ?? "DUYS member"} description="Manage profile, verification, and wallet settings." />
+      <PageIntro eyebrow="Your account" title={profile.username ?? profile.displayName ?? "DUYS member"} description="Manage profile, verification, and wallet settings.">
+        {profile.kycStatus === "APPROVED" && <VerifiedBadge size={18} />}
+      </PageIntro>
       {error && <p className="auth-error" role="alert">{error}</p>}
       <div className="profile-layout">
         <Panel title="Profile photo" description="JPEG, PNG, or WebP; maximum 5 MB.">

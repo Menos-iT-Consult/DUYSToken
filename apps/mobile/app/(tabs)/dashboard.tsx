@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Metric, Notice, PageHeader, Screen, Text } from "../../components/ui";
+import { Button, Card, Metric, Notice, PageHeader, Screen, Text, VerifiedBadge } from "../../components/ui";
 
 function display(value: unknown, fallback: string) {
   if (typeof value === "number") return value.toLocaleString();
@@ -55,7 +55,9 @@ export default function DashboardScreen() {
     setBusy(true);
     setError("");
     try {
-      const result = action === "start" ? await api.startSession() : await api.claimSession();
+      const result = action === "start"
+        ? await api.startSession()
+        : await api.claimSession(data?.restartEligible === true);
       setData(result);
       await refresh();
     } catch (requestError) {
@@ -101,7 +103,10 @@ export default function DashboardScreen() {
           />
           <View>
             <Text variant="caption">Good morning</Text>
-            <Text variant="title">{display(profile?.username, display(profile?.displayName, "DUYS member"))}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text variant="title">{display(profile?.username, display(profile?.displayName, "DUYS member"))}</Text>
+              {profile?.kycStatus === "APPROVED" && <VerifiedBadge size={16} />}
+            </View>
           </View>
         </View>
         <Pressable
@@ -127,11 +132,6 @@ export default function DashboardScreen() {
               +{display(data?.ratePerHour, "0")} DUYS/h
             </Text>
           </View>
-          <Button
-            label={busy ? "Updating..." : active ? timeLeft : claimReady ? "Claim" : "Mine"}
-            onPress={() => void changeSession(claimReady ? "claim" : "start")}
-            disabled={busy || active}
-          />
         </View>
       </View>
 

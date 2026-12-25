@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Share, View } from "react-native";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Screen, Text } from "../../components/ui";
+import { Button, Card, Screen, Text, VerifiedBadge } from "../../components/ui";
 
 function referrals(value: unknown): ApiRecord[] {
   return Array.isArray(value)
@@ -61,7 +61,10 @@ export default function TeamScreen() {
       <Text variant="title">Your team</Text>
       {team.map((member, index) => (
         <Card key={typeof member.id === "string" ? member.id : `member-${index}`}>
-          <Text style={{ fontWeight: "800" }}>{typeof member.displayName === "string" ? member.displayName : "Community member"}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text style={{ fontWeight: "800" }}>{typeof member.displayName === "string" ? member.displayName : "Community member"}</Text>
+            {member.kycStatus === "APPROVED" && <VerifiedBadge size={14} />}
+          </View>
           <Text variant="caption">{typeof member.joinedAt === "string" ? new Date(member.joinedAt).toLocaleDateString() : "Joined"}</Text>
         </Card>
       ))}

@@ -98,9 +98,10 @@ export const api = {
     }
     return result;
   },
-  claimSession: async () => {
+  claimSession: async (restart = false) => {
     const result = await post<ApiRecord>("/api/mining/claim", {
-      idempotencyKey: await getIdempotencyKey(CLAIM_IDEMPOTENCY_KEY)
+      idempotencyKey: await getIdempotencyKey(CLAIM_IDEMPOTENCY_KEY),
+      restart
     });
     await Promise.all([
       SecureStore.deleteItemAsync(START_IDEMPOTENCY_KEY),

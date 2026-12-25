@@ -28,7 +28,9 @@ export default function MineScreen() {
     setBusy(true);
     setError("");
     try {
-      await (action === "start" ? api.startSession() : api.claimSession());
+      await (action === "start"
+        ? api.startSession()
+        : api.claimSession(data?.restartEligible === true || ready));
       await refresh();
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not update mining.");
@@ -73,9 +75,9 @@ export default function MineScreen() {
       </Card>
       {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
       <Button
-        label={busy ? "Updating..." : active ? "Session running" : ready ? "Claim session reward" : "Start mining session"}
-        onPress={() => void change(ready ? "claim" : "start")}
-        disabled={busy || active}
+        label={busy ? "Updating..." : data?.restartEligible === true ? "Restart 24-hour session" : active ? "Session running" : ready ? "Claim session reward" : "Start mining session"}
+        onPress={() => void change(data?.restartEligible === true || ready ? "claim" : "start")}
+        disabled={busy || (active && data?.restartEligible !== true)}
       />
     </Screen>
   );

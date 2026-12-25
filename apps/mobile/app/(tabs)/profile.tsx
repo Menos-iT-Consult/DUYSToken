@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Image, Linking } from "react-native";
 import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Field, Notice, PageHeader, Screen, Text } from "../../components/ui";
+import { Button, Card, Field, Notice, PageHeader, Screen, Text, VerifiedBadge } from "../../components/ui";
 
 const webUrl = process.env.EXPO_PUBLIC_WEB_URL;
 
@@ -91,7 +91,10 @@ export default function ProfileScreen() {
           style={{ width: 96, height: 96, borderRadius: 48, alignSelf: "center", marginBottom: 8, backgroundColor: "#eef1f8" }}
         />
         <Text>Display name · {display(data, "displayName")}</Text>
-        <Text>Username · {display(data, "username")}</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Text>Username · {display(data, "username")}</Text>
+          {data?.kycStatus === "APPROVED" && <VerifiedBadge size={16} />}
+        </View>
         <Text>Country · {display(data, "countryCode")}</Text>
         <Text>Email · {display(data, "email")}</Text>
       </Card>

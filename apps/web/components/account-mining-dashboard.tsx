@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { EmptyState, Panel, RewardsDisclosure } from "./page-ui";
 import { MiningTaskBoard } from "./mining-task-board";
 import { dispatchToast } from "./toast";
+import { VerifiedBadge } from "./verified-badge";
 
 type SessionState = {
   active: boolean;
@@ -24,6 +25,8 @@ type SessionState = {
   sessionClaims: number;
   taskCompletions: number;
   adViews: number;
+  elapsedHours: number;
+  restartEligible: boolean;
 };
 
 type Props = {
@@ -164,7 +167,7 @@ export function AccountMiningDashboard(props: Props) {
       const result = await readJson(await fetch("/api/mining/claim", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idempotencyKey: crypto.randomUUID() })
+        body: JSON.stringify({ idempotencyKey: crypto.randomUUID(), restart: session?.restartEligible === true })
       }));
       setNotice(`${result.amount} DUYS was added to your balance.`);
       dispatchToast("success", `${result.amount} DUYS was added to your balance.`);
@@ -194,7 +197,10 @@ export function AccountMiningDashboard(props: Props) {
       <header className="reference-profile">
         <div>
           <span>Good morning</span>
-          <strong>{props.username || props.displayName || "DUYS member"}</strong>
+          <strong className="verified-name">
+            {props.username || props.displayName || "DUYS member"}
+            {props.kycStatus === "APPROVED" && <VerifiedBadge size={15} />}
+          </strong>
         </div>
         <Link className="reference-stats-button" href="/stats" aria-label="Open stats">
           {[0, 1, 2, 3].map((dot) => <i key={dot} />)}
@@ -206,13 +212,6 @@ export function AccountMiningDashboard(props: Props) {
         <strong>{loading ? "Loading..." : `${liveBalance.toFixed(8)} DUYS`}</strong>
         <div className="reference-balance-footer">
           <p><small>Earning rate</small><b>+{session?.ratePerHour ?? "0"} DUYS/h</b></p>
-          {active ? (
-            <button className="reference-action" type="button" disabled>{timeLeft || "Mining"}</button>
-          ) : ready ? (
-            <button className="reference-action" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Claiming..." : "Call"}</button>
-          ) : (
-            <button className="reference-action" type="button" disabled={busy} onClick={() => void startSession()}>{busy ? "Starting..." : "Mine"}</button>
-          )}
         </div>
       </section>
 
@@ -269,10 +268,14 @@ export function AccountMiningDashboard(props: Props) {
         <Panel title="Mining session" description={timeLeft ? `Time remaining: ${timeLeft}` : "Server-tracked reward session"}>
           <div className="reference-session-actions">
             <div><span>Current status</span><strong>{active ? "Mining" : ready ? "Ready to claim" : "Inactive"}</strong></div>
-            {active ? (
+            {active && session?.restartEligible ? (
+              <button className="button button-primary" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Restarting..." : "Restart 24-hour session"}</button>
+            ) : active ? (
               <button className="button button-secondary" type="button" disabled>Mining in progress</button>
             ) : ready ? (
               <button className="button button-primary" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Claiming..." : "Claim reward"}</button>
+            ) : session?.restartEligible ? (
+              <button className="button button-primary" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Restarting..." : "Restart 24-hour session"}</button>
             ) : (
               <button className="button button-primary" type="button" disabled={busy} onClick={() => void startSession()}>{busy ? "Starting..." : "Start mining"}</button>
             )}

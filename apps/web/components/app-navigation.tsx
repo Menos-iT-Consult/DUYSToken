@@ -39,6 +39,7 @@ export function AppNavigation({
   const [open, setOpen] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
   const pathname = usePathname();
+  const [mineRestartEligible, setMineRestartEligible] = useState(false);
 
   useEffect(() => {
     const syncMode = () => setAdminMode(window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"));
@@ -54,6 +55,25 @@ export function AppNavigation({
     window.addEventListener("resize", closeOnDesktop);
     return () => window.removeEventListener("resize", closeOnDesktop);
   }, []);
+
+  useEffect(() => {
+    if (!signedIn || adminMode) return;
+    let active = true;
+    const refresh = () => {
+      void fetch("/api/mining/session", { cache: "no-store" })
+        .then((response) => response.json())
+        .then((body) => {
+          if (active) setMineRestartEligible(body.restartEligible === true);
+        })
+        .catch(() => undefined);
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [signedIn, adminMode]);
 
   const adminItems: NavigationItem[] = [
     { href: "/admin", label: "Overview", icon: "admin" },
@@ -128,7 +148,11 @@ export function AppNavigation({
       {signedIn && !adminMode && (
         <nav className="mobile-bottom-nav" aria-label="Account navigation">
           {items.slice(0, 5).map((item) => (
-            <Link key={item.href} href={item.href}>
+            <Link
+              key={item.href}
+              href={item.href}
+              className={item.label === "Mine" && mineRestartEligible ? "mine-restart-ready" : ""}
+            >
               <span><Icon name={item.icon} /></span>
               <small>{item.label}</small>
             </Link>

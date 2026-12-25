@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Image, View } from "react-native";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, PageHeader, Screen, Text } from "../../components/ui";
+import { Button, Card, PageHeader, Screen, Text, VerifiedBadge } from "../../components/ui";
 
 function records(value: unknown): ApiRecord[] {
   return Array.isArray(value)
@@ -69,7 +69,10 @@ export default function LeaderboardScreen() {
               style={{ width: 42, height: 42, borderRadius: 21, marginRight: 10, backgroundColor: "#eef1f8" }}
             />
           )}
-          <Text style={{ flex: 1, fontWeight: "700" }}>{field(entry, ["displayName", "handle", "name"])}</Text>
+          <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text style={{ fontWeight: "700" }}>{field(entry, ["displayName", "handle", "name"])}</Text>
+            {entry.kycStatus === "APPROVED" && <VerifiedBadge size={14} />}
+          </View>
           {typeof entry.countryCode === "string" && (
             <Image
               source={{ uri: `https://flagcdn.com/${entry.countryCode.toLowerCase()}.svg` }}
