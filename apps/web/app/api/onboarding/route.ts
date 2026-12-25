@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { ApiError, jsonError, readJson, requiredConfigValue } from "@/lib/api";
 import { lockRewardLedger, lockUser, decimalString } from "@/lib/transactions";
 import { getSystemConfig } from "@/lib/system-config";
+import { rewardBalanceUpdateForKyc } from "@/lib/reward-balance";
 import { onboardingSchema } from "@duys/shared";
 
 export async function POST(request: Request) {
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
         await tx.user.update({
           where: { id: current.id },
           data: {
-            unverifiedBalance: { increment: decimalString(signupBonus) },
+            ...rewardBalanceUpdateForKyc(current.kycStatus, decimalString(signupBonus)),
             totalMined: { increment: decimalString(signupBonus) }
           }
         });
@@ -112,7 +113,7 @@ export async function POST(request: Request) {
           await tx.user.update({
             where: { id: referrer.id },
             data: {
-              unverifiedBalance: { increment: decimalString(referrerBonus) },
+              ...rewardBalanceUpdateForKyc(referrer.kycStatus, decimalString(referrerBonus)),
               totalMined: { increment: decimalString(referrerBonus) }
             }
           });
