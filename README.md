@@ -82,7 +82,7 @@ OAuth client secrets stay server-side.
 6. Build with:
 
    ```powershell
-   npm install --include=dev
+   npm ci --workspace=@duys/web --include-workspace-root --include=dev
    npm run build --workspace=@duys/web
    ```
 
@@ -138,6 +138,13 @@ OAuth client secrets stay server-side.
 
 4. Configure the deployed contract addresses and claim signer key in Vercel.
 5. Keep signer private keys server-side and never expose them to web or mobile clients.
+
+## BSC Mainnet release gate
+
+Mainnet deployment is intentionally locked until the contract, treasury, claim-signer,
+security, and legal reviews are complete. Do not enable mainnet claims or fund a
+production claim contract before those reviews. The deployment script requires
+`DUYS_MAINNET_RELEASE_APPROVED=true` in addition to the normal deployment settings.
 
 ## Expo EAS
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Image, Linking } from "react-native";
+import { Image, Linking, View } from "react-native";
 import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
 import { Button, Card, Field, Notice, PageHeader, Screen, Text, VerifiedBadge } from "../../components/ui";
@@ -60,22 +60,21 @@ export default function ProfileScreen() {
     } catch (signOutError) {
       setError(signOutError instanceof Error ? signOutError.message : "Could not sign out.");
     }
+  }
 
-    async function submitWallet() {
-      setLoading(true);
-      setError("");
-      setNotice("");
-      try {
-        const result = await api.submitWallet(walletAddress.trim());
-        await refresh();
-        setError("");
-        const network = typeof result.network === "string" ? result.network : "BEP-20 / ERC-20";
-        setNotice(`Wallet submitted for admin review. Detected network: ${network}`);
-      } catch (walletError) {
-        setError(walletError instanceof Error ? walletError.message : "Could not submit wallet.");
-      } finally {
-        setLoading(false);
-      }
+  async function submitWallet() {
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await api.submitWallet(walletAddress.trim());
+      const network = typeof result.network === "string" ? result.network : "BEP-20 / ERC-20";
+      setNotice(`Wallet submitted for admin review. Detected network: ${network}`);
+      await refresh();
+    } catch (walletError) {
+      setError(walletError instanceof Error ? walletError.message : "Could not submit wallet.");
+    } finally {
+      setLoading(false);
     }
   }
 

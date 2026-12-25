@@ -13,7 +13,14 @@ export default async function DashboardPage() {
     getSystemConfig(),
     prisma.user.findUniqueOrThrow({
       where: { id: user.id },
-      select: { username: true, displayName: true, email: true, countryCode: true, kycStatus: true }
+      select: {
+        username: true,
+        displayName: true,
+        email: true,
+        countryCode: true,
+        kycStatus: true,
+        profilePhotoKey: true
+      }
     })
   ]);
 
@@ -25,6 +32,7 @@ export default async function DashboardPage() {
         email={account.email}
         countryCode={account.countryCode}
         kycStatus={account.kycStatus}
+        profilePhotoUrl={account.profilePhotoKey ? `/api/profile/photo/${user.id}` : null}
         sessionDurationHours={config.session_duration_hours}
       />
     </div>

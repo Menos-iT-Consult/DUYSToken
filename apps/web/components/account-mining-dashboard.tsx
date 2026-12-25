@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { EmptyState, Panel, RewardsDisclosure } from "./page-ui";
-import { MiningTaskBoard } from "./mining-task-board";
+import { formatMiningRate, MINING_RESTART_AFTER_HOURS } from "@duys/shared";
+import { Panel, RewardsDisclosure } from "./page-ui";
 import { dispatchToast } from "./toast";
 import { VerifiedBadge } from "./verified-badge";
 
@@ -35,6 +35,7 @@ type Props = {
   email: string;
   countryCode: string | null;
   kycStatus: string;
+  profilePhotoUrl: string | null;
   sessionDurationHours: number | undefined;
 };
 
@@ -99,9 +100,10 @@ export function AccountMiningDashboard(props: Props) {
       const mining = await sessionResponse.json();
       setReferralCount(Array.isArray(referrals.referrals) ? referrals.referrals.length : 0);
       setReferrals(Array.isArray(referrals.referrals)
-        ? referrals.referrals.map((entry: { id: string; displayName: string }) => ({
+        ? referrals.referrals.map((entry: { id: string; displayName: string; profilePhotoUrl?: string | null }) => ({
             id: entry.id,
-            displayName: entry.displayName
+            displayName: entry.displayName,
+            profilePhotoUrl: entry.profilePhotoUrl ?? undefined
           }))
         : []);
       const profileResponse = await fetch("/api/auth/me", { cache: "no-store" });
@@ -148,18 +150,25 @@ export function AccountMiningDashboard(props: Props) {
       : balance;
   const active = session?.active === true;
   const ready = session?.availableToClaim === true;
+  const profileName = props.username
+    ? `@${props.username.replace(/^@/, "")}`
+    : props.displayName || "DUYS member";
+  const balanceText = liveBalance.toLocaleString("en-US", { maximumFractionDigits: 8 });
 
   return (
     <div className="reference-dashboard">
       {error && <p className="auth-error" role="alert">{error}</p>}
 
       <header className="reference-profile">
-        <div>
-          <span>Good morning</span>
-          <strong className="verified-name">
-            {props.username || props.displayName || "DUYS member"}
-            {props.kycStatus === "APPROVED" && <VerifiedBadge size={15} />}
-          </strong>
+        <div className="reference-profile-main">
+          <img src={props.profilePhotoUrl ?? "/avatar-placeholder.svg"} alt="" />
+          <div>
+            <span>Good morning,</span>
+            <strong className="verified-name">
+              {profileName}
+              {props.kycStatus === "APPROVED" && <VerifiedBadge size={17} />}
+            </strong>
+          </div>
         </div>
         <Link className="reference-stats-button" href="/stats" aria-label="Open stats">
           {[0, 1, 2, 3].map((dot) => <i key={dot} />)}
@@ -167,42 +176,70 @@ export function AccountMiningDashboard(props: Props) {
       </header>
 
       <section className="reference-balance">
-        <span>Current balance</span>
-        <strong>{loading ? "Loading..." : `${liveBalance.toFixed(8)} DUYS`}</strong>
+        <span className="reference-balance-label">Current balance</span>
+        <Link className="reference-balance-info" href="/stats" aria-label="Learn about server-tracked rewards" title="Rewards are tracked by the DUYS server.">
+          i
+        </Link>
+        <div className="reference-balance-amount">
+          <span className="reference-balance-up" aria-hidden="true">↑</span>
+          <strong>{loading ? "Loading..." : balanceText}</strong>
+          <span className="reference-balance-unit">DUYS</span>
+        </div>
         <div className="reference-balance-footer">
-          <p><small>Earning rate</small><b>+{session?.ratePerHour ?? "0"} DUYS/h</b></p>
+          <p>
+            <small>Earning rate</small>
+            <b>+{formatMiningRate(session?.ratePerHour ?? "0")} <span>DUYS/h</span></b>
+          </p>
+          <p>
+            <small>Time left</small>
+            <b aria-label={`Time left: ${timeLeft || (ready ? "Ready to claim" : "No active session")}`}>
+              {timeLeft || (ready ? "Ready to claim" : "Inactive")}
+            </b>
+          </p>
+        </div>
+        <div className="reference-balance-pagination" aria-hidden="true">
+          <i /><i /><i />
         </div>
       </section>
 
       <section className="reference-network">
-        <span className="reference-network-mark">D</span>
-        <div><strong>DUYS Network</strong><small>Community reward platform</small></div>
+        <span className="reference-network-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path d="m24 1 3.5 15 10-11-6 14 15-4-14 8 14 7-15-3 3 15-8-14-8 14 3-15-15 3 14-7-14-8 15 4-6-14 10 11z" />
+          </svg>
+        </span>
+        <div><strong>DUYS Network</strong><small>Community rewards · tracked server-side</small></div>
       </section>
 
       <section className="reference-overview">
         <h2>Overview</h2>
         <div className="reference-overview-grid" role="region" aria-label="Scrollable overview cards">
           <article>
-            <div className="reference-card-heading"><span>Ambassador</span><b>Level {props.kycStatus === "APPROVED" ? "17" : "1"}</b></div>
+            <div className="reference-card-heading"><span>Ambassador</span><b>{props.kycStatus === "APPROVED" ? "Verified" : "Member"}</b></div>
             <div className="reference-card-stats"><p><small>Referrals</small><strong>{referralCount}</strong></p><p><small>Global rank</small><strong>{globalRank ? `#${globalRank}` : "-"}</strong></p></div>
-            <p className="reference-card-note">Grow your community with referrals.</p>
+            <p className="reference-card-note">Build your DUYS community together.</p>
           </article>
           <article>
-            <div className="reference-card-heading"><span>Refer</span></div>
-            <p><small>Team users</small><strong>{referralCount}</strong></p>
-            <small>View team activity</small>
+            <div className="reference-card-heading"><span>Referrals</span></div>
+            <p><small>Team users</small><strong>{referralCount.toLocaleString()}</strong></p>
+            <small>View your team activity</small>
           </article>
           <article>
-            <div className="reference-card-heading"><span>Mining</span><b>{session?.active ? "Live" : "Ready"}</b></div>
-            <p><small>Sessions claimed</small><strong>{session?.sessionClaims ?? 0}</strong></p>
+            <div className="reference-card-heading"><span>Mining</span><b>{active ? "Live" : ready ? "Ready" : "Inactive"}</b></div>
+            <p><small>Sessions claimed</small><strong>{(session?.sessionClaims ?? 0).toLocaleString()}</strong></p>
             <small>Server-tracked activity</small>
           </article>
         </div>
       </section>
 
       <Link className="reference-invite" href="/referrals">
-        <span className="reference-invite-icon">R</span>
-        <div><strong>Invite Friends</strong><small>Earn referral rewards for every member you invite.</small></div>
+        <span className="reference-invite-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <circle cx="12" cy="10" r="4" />
+            <path d="M4 25c0-5 3-8 8-8s8 3 8 8M24 11v10m-5-5h10" />
+          </svg>
+        </span>
+        <div><strong>Invite Friends</strong><small>Grow your team and earn eligible referral rewards.</small></div>
       </Link>
 
       <section className="reference-team">
@@ -234,7 +271,7 @@ export function AccountMiningDashboard(props: Props) {
               {active && session?.restartEligible
                 ? "Tap Mine in the bottom navigation to restart your session."
                 : active
-                  ? "Mining can be restarted after 12 hours from the bottom navigation."
+                  ? `Mining can be restarted after ${MINING_RESTART_AFTER_HOURS} hours from the bottom navigation.`
                   : ready
                     ? "Tap Mine in the bottom navigation to collect your reward."
                     : "Tap Mine in the bottom navigation to start mining."}
@@ -243,11 +280,6 @@ export function AccountMiningDashboard(props: Props) {
         </Panel>
       </div>
 
-      <div id="mining-tasks">
-        <Panel title="Community tasks" description="Complete administrator-published tasks for DUYS rewards.">
-          <MiningTaskBoard />
-        </Panel>
-      </div>
       <RewardsDisclosure />
     </div>
   );

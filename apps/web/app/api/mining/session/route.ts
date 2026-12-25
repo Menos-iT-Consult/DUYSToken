@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { jsonError, isFiniteNumber, requiredConfigValue } from "@/lib/api";
 import { getSystemConfig } from "@/lib/system-config";
-import { getEffectiveRates } from "@duys/shared";
+import { getEffectiveRates, isMiningRestartEligible } from "@duys/shared";
 
 export async function GET(request: Request) {
   try {
@@ -79,7 +79,8 @@ export async function GET(request: Request) {
     const elapsedHours = account.isMining && account.sessionStartedAt
       ? Math.max(0, (now.getTime() - account.sessionStartedAt.getTime()) / (60 * 60 * 1000))
       : 0;
-    const restartEligible = account.isMining && elapsedHours >= 12;
+    const restartEligible = account.isMining &&
+      isMiningRestartEligible(account.sessionStartedAt, now);
 
     return Response.json({
       active,

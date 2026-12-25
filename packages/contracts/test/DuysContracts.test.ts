@@ -1,7 +1,16 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
+import { assertMainnetReleaseApproved } from "../scripts/deploy-guard";
 
 describe("DUYS contracts", function () {
+  it("blocks BSC mainnet deployment until explicitly approved", function () {
+    expect(() => assertMainnetReleaseApproved(56, "")).to.throw(
+      "BSC mainnet deployment is locked"
+    );
+    expect(() => assertMainnetReleaseApproved(56, "true")).not.to.throw();
+    expect(() => assertMainnetReleaseApproved(97, undefined)).not.to.throw();
+  });
+
   it("mints the fixed supply to the treasury", async function () {
     const [owner, treasury] = await ethers.getSigners();
     const token = await ethers.deployContract("DuysToken", [treasury.address]);

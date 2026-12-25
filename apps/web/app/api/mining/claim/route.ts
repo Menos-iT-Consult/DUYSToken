@@ -1,4 +1,4 @@
-import { getEffectiveRates } from "@duys/shared";
+import { getEffectiveRates, isMiningRestartEligible } from "@duys/shared";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ApiError, jsonError, readJson, requiredConfigValue, isFiniteNumber } from "@/lib/api";
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       if (!restart && current.sessionEndsAt > now) {
         throw new ApiError(409, "Mining session has not ended", "session_not_ended");
       }
-      if (restart && elapsedHours < 12) {
+      if (restart && !isMiningRestartEligible(current.sessionStartedAt, now)) {
         throw new ApiError(409, "Mine will become ready after 12 hours", "restart_not_ready");
       }
       const rewardedDuration = restart

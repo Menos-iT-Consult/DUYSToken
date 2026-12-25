@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { UserRole } from "@prisma/client";
+import { MINING_RESTART_AFTER_HOURS } from "@duys/shared";
 import { dispatchToast } from "./toast";
 
 type NavigationItem = {
@@ -31,7 +32,13 @@ const icons: Record<NavigationItem["icon"], React.ReactNode> = {
   kyc: <><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6l7-3z" /><path d="M9.5 12l1.7 1.7 3.8-4" /></>,
   mine: <><path d="M3 7c4.5-3.5 10-3.5 14 0l4 4-3 3-4-4c-2.5-1.5-5.2-.8-7 1" /><path d="m11 11-6 9m11-8-5 6" /></>,
   claim: <><path d="M4 7h16v10H4z" /><path d="M8 7V5h8v2M8 12h8" /></>,
-  referrals: <><circle cx="8" cy="8" r="3" /><circle cx="17" cy="7" r="2" /><path d="M3 20c.5-4 2.2-6 5-6s4.5 2 5 6M14 13c2.2 0 3.7 1.4 4 4" /></>,
+  referrals: <>
+    <path d="M1.5 18.5v-1.2c0-2.5 1.8-4.3 4.1-4.3h1.1c1.1 0 2 .4 2.7 1.1-1 1.1-1.5 2.5-1.5 4v2.4H3.5c-1.1 0-2-.9-2-2zM22.5 18.5v-1.2c0-2.5-1.8-4.3-4.1-4.3h-1.1c-1.1 0-2 .4-2.7 1.1 1 1.1 1.5 2.5 1.5 4v2.4h4.4c1.1 0 2-.9 2-2z" fill="currentColor" stroke="none" />
+    <path d="M7.5 20.5v-2.8c0-3.1 1.8-5.2 4.5-5.2s4.5 2.1 4.5 5.2v2.8c0 1-.8 1.8-1.8 1.8H9.3c-1 0-1.8-.8-1.8-1.8z" fill="currentColor" stroke="none" />
+    <circle cx="6.2" cy="8.2" r="2.8" fill="currentColor" stroke="none" />
+    <circle cx="17.8" cy="8.2" r="2.8" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="6.8" r="3.5" fill="currentColor" stroke="none" />
+  </>,
   leaderboard: <><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7" /></>,
   admin: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6v.2h-2.6V20a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1L7.6 17l.1-.1a1.7 1.7 0 00.3-1.9A1.7 1.7 0 006.4 14H6v-2.6h.4A1.7 1.7 0 008 10.4a1.7 1.7 0 00-.3-1.9L7.6 8l1.8-1.8.1.1a1.7 1.7 0 001.9.3A1.7 1.7 0 0012.4 5v-.2H15V5a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.6 1h.2v2.6H21a1.7 1.7 0 00-1.6 1.4z" /></>
 };
@@ -79,11 +86,17 @@ export function AppNavigation({
     let active = true;
     const refresh = () => {
       void fetch("/api/mining/session", { cache: "no-store" })
-        .then((response) => response.json())
-        .then((body) => {
-          if (active) setMineRestartEligible(body.restartEligible === true);
+        .then(async (response) => {
+          if (!response.ok) throw new Error("Could not refresh mining eligibility.");
+          return response.json();
         })
-        .catch(() => undefined);
+        .then((body) => {
+          if (!isMiningStatus(body)) throw new Error("The server returned an invalid mining status.");
+          if (active) setMineRestartEligible(body.restartEligible);
+        })
+        .catch(() => {
+          if (active) console.warn("Could not refresh mining eligibility.");
+        });
     };
     refresh();
     const timer = window.setInterval(refresh, 30000);
@@ -107,7 +120,7 @@ export function AppNavigation({
       setMineRestartEligible(status.restartEligible === true);
 
       if (status.active === true && status.restartEligible !== true) {
-        dispatchToast("info", "You can restart mining after 12 hours.");
+        dispatchToast("info", `You can restart mining after ${MINING_RESTART_AFTER_HOURS} hours.`);
         return;
       }
 
@@ -172,7 +185,7 @@ export function AppNavigation({
     : signedIn
     ? [
         { href: "/dashboard", label: "Home", icon: "dashboard" },
-        { href: "/dashboard#mining-tasks", label: "Tasks", icon: "tasks" },
+        { href: "/tasks", label: "Tasks", icon: "tasks" },
         { href: "/dashboard#mine", label: "Mine", icon: "mine" },
         { href: "/referrals", label: "Team", icon: "referrals" },
         { href: "/profile", label: "Profile", icon: "admin" }

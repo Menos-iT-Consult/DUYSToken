@@ -84,7 +84,7 @@ export function MiningTaskBoard() {
 
   if (loading) return <p className="task-board-status">Loading tasks…</p>;
   if (needsSignIn) {
-    return <p className="task-board-status">Sign in to view and complete mining tasks. <Link href="/auth?next=/dashboard">Sign in</Link></p>;
+    return <p className="task-board-status">Sign in to view and complete mining tasks. <Link href="/auth?next=/tasks">Sign in</Link></p>;
   }
   if (tasks.length === 0 && error) {
     return <p className="task-board-status" role="alert">{error} <button className="text-link" type="button" onClick={() => void loadTasks()}>Try again</button></p>;

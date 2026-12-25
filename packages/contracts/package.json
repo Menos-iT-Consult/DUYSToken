@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "build": "hardhat compile",
+    "lint": "tsc --noEmit",
     "test": "hardhat test",
+    "typecheck": "tsc --noEmit",
     "deploy:testnet": "hardhat run scripts/deploy.ts --network bscTestnet",
     "deploy:mainnet": "hardhat run scripts/deploy.ts --network bsc"
   },

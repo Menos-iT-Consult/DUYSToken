@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { router, Tabs } from "expo-router";
 import { DeviceEventEmitter, Text, View } from "react-native";
+import { MINING_RESTART_AFTER_HOURS } from "@duys/shared";
 import { AppIcon, type AppIconName, colors } from "../../components/ui";
 import { api } from "../../lib/api";
 
@@ -46,7 +47,7 @@ export default function TabLayout() {
       setMineRestartEligible(restartEligible);
 
       if (status.active === true && !restartEligible) {
-        showToast("info", "Mining can be restarted after 12 hours.");
+        showToast("info", `Mining can be restarted after ${MINING_RESTART_AFTER_HOURS} hours.`);
         return;
       }
 
@@ -99,7 +100,9 @@ export default function TabLayout() {
         .then((data) => {
           if (active) setMineRestartEligible(data.restartEligible === true);
         })
-        .catch(() => undefined);
+        .catch(() => {
+          if (active) console.warn("Could not refresh mining eligibility.");
+        });
     };
     refresh();
     const timer = setInterval(refresh, 30000);
@@ -122,27 +125,27 @@ export default function TabLayout() {
       <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: route.name === "mine" ? "#ffffff" : "#8f96ad",
-        tabBarInactiveTintColor: "#8f96ad",
+        tabBarActiveTintColor: "#777b8c",
+        tabBarInactiveTintColor: "#777b8c",
         tabBarStyle: {
           position: "absolute",
-          left: 12,
-          right: 12,
-          bottom: 10,
-          height: 68,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 76,
           paddingBottom: 7,
           paddingTop: 7,
           borderTopWidth: 1,
-          borderTopColor: "#252750",
-          borderRadius: 20,
-          backgroundColor: "#10142e",
-          elevation: 12
+          borderTopColor: "#ececf3",
+          backgroundColor: "#ffffff",
+          elevation: 12,
+          shadowColor: "#15182b"
         },
         tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
         tabBarIcon: ({ color }) => {
           if (route.name === "mine") {
             return (
-              <View style={{ width: 58, height: 58, marginTop: -28, borderRadius: 18, backgroundColor: mineRestartEligible ? "#F4C542" : "#2747C8", borderWidth: 5, borderColor: "#10142e", alignItems: "center", justifyContent: "center", opacity: mineBusy ? 0.6 : 1, transform: [{ rotate: "45deg" }] }}>
+              <View style={{ width: 58, height: 58, marginTop: -28, borderRadius: 18, backgroundColor: mineRestartEligible ? "#F4C542" : "#20b879", borderWidth: 5, borderColor: "#ffffff", alignItems: "center", justifyContent: "center", opacity: mineBusy ? 0.6 : 1, transform: [{ rotate: "45deg" }] }}>
                 <View style={{ transform: [{ rotate: "-45deg" }] }}>
                   <AppIcon name={icons.mine} color={mineRestartEligible ? "#15182b" : "#ffffff"} size={23} />
                 </View>

@@ -22,27 +22,23 @@ export async function getSystemConfig(): Promise<Partial<SystemConfig>> {
       const cached = await redis.get(CACHE_KEY);
       if (cached) return JSON.parse(cached) as Partial<SystemConfig>;
     } catch {
-      // Continue with the database when Redis is unavailable.
+      console.warn("System configuration cache read failed; using the database.");
     }
   }
 
-  try {
-    const rows = await prisma.systemConfig.findMany();
-    const config = Object.fromEntries(
-      rows.map((row) => [row.key, row.valueJson])
-    ) as Partial<SystemConfig>;
+  const rows = await prisma.systemConfig.findMany();
+  const config = Object.fromEntries(
+    rows.map((row) => [row.key, row.valueJson])
+  ) as Partial<SystemConfig>;
 
-    if (redis) {
-      try {
-        await redis.set(CACHE_KEY, JSON.stringify(config), "EX", 300);
-      } catch {
-        // The database remains the source of truth when caching is unavailable.
-      }
+  if (redis) {
+    try {
+      await redis.set(CACHE_KEY, JSON.stringify(config), "EX", 300);
+    } catch {
+      console.warn("System configuration cache write failed; using the database.");
     }
-    return config;
-  } catch {
-    return {};
   }
+  return config;
 }
 
 export async function getFreshSystemConfigValue(key: string): Promise<unknown> {
@@ -58,6 +54,6 @@ export async function invalidateSystemConfigCache(): Promise<void> {
   try {
     await redis.del(CACHE_KEY);
   } catch {
-    // Keep requests working if the optional cache is unavailable.
+    console.warn("System configuration cache invalidation failed.");
   }
 }

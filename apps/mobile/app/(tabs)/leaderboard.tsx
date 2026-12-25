@@ -9,7 +9,8 @@ function records(value: unknown): ApiRecord[] {
     : [];
 }
 
-function field(entry: ApiRecord, keys: string[]) {
+function field(entry: ApiRecord | null, keys: string[]) {
+  if (!entry) return "—";
   for (const key of keys) {
     const value = entry[key];
     if (typeof value === "string" || typeof value === "number") return String(value);

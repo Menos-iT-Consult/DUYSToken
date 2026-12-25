@@ -1,4 +1,5 @@
-import { ethers } from "hardhat";
+import { ethers, network } from "hardhat";
+import { assertMainnetReleaseApproved } from "./deploy-guard";
 
 function requiredAddress(name: string): string {
   const value = process.env[name];
@@ -9,6 +10,7 @@ function requiredAddress(name: string): string {
 }
 
 async function main(): Promise<void> {
+  assertMainnetReleaseApproved(network.config.chainId);
   const [deployer] = await ethers.getSigners();
   const treasury = requiredAddress("TREASURY_ADDRESS");
   const claimSigner = requiredAddress("CLAIM_SIGNER_ADDRESS");

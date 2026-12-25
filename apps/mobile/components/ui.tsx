@@ -1,4 +1,5 @@
-import { ComponentProps, PropsWithChildren, ReactNode, useState } from "react";
+import { useState } from "react";
+import type { ComponentProps, PropsWithChildren, ReactNode } from "react";
 import {
   Modal,
   Pressable,
@@ -13,7 +14,7 @@ import {
 } from "react-native";
 
 export const colors = {
-  background: "#f7f8fc",
+  background: "#ffffff",
   surface: "#ffffff",
   surfaceRaised: "#eef1f8",
   border: "#e7e9f2",
@@ -25,13 +26,14 @@ export const colors = {
   info: "#60677c"
 };
 
-type TextProps = PropsWithChildren<{
-  variant?: "eyebrow" | "hero" | "title" | "body" | "caption";
-  style?: StyleProp<TextStyle>;
-  numberOfLines?: number;
-}>;
+type TextProps = PropsWithChildren<
+  Omit<ComponentProps<typeof NativeText>, "style"> & {
+    variant?: "eyebrow" | "hero" | "title" | "body" | "caption";
+    style?: StyleProp<TextStyle>;
+  }
+>;
 
-export function Text({ variant, style, children, numberOfLines }: TextProps) {
+export function Text({ variant, style, children, ...props }: TextProps) {
   const variants: Record<NonNullable<TextProps["variant"]>, TextStyle> = {
     eyebrow: { color: colors.accent, fontSize: 12, fontWeight: "800", letterSpacing: 1.8 },
     hero: { color: colors.text, fontSize: 34, fontWeight: "800", lineHeight: 40, marginTop: 12 },
@@ -39,7 +41,7 @@ export function Text({ variant, style, children, numberOfLines }: TextProps) {
     body: { color: colors.muted, fontSize: 15, lineHeight: 23, marginTop: 8 },
     caption: { color: colors.muted, fontSize: 12, lineHeight: 18 }
   };
-  return <NativeText numberOfLines={numberOfLines} style={[{ color: colors.text }, variant ? variants[variant] : null, style]}>{children}</NativeText>;
+  return <NativeText {...props} style={[{ color: colors.text }, variant ? variants[variant] : null, style]}>{children}</NativeText>;
 }
 
 export type AppIconName = "home" | "tasks" | "mine" | "team" | "profile";
@@ -101,12 +103,12 @@ export function AppIcon({
   if (name === "team") {
     return (
       <View style={{ width: size, height: size }}>
-        <View style={{ position: "absolute", left: size * 0.39, top: size * 0.03, width: size * 0.27, height: size * 0.27, borderRadius: size, backgroundColor: color }} />
-        <View style={{ position: "absolute", left: size * 0.06, top: size * 0.2, width: size * 0.22, height: size * 0.22, borderRadius: size, backgroundColor: color }} />
-        <View style={{ position: "absolute", right: size * 0.06, top: size * 0.2, width: size * 0.22, height: size * 0.22, borderRadius: size, backgroundColor: color }} />
-        <View style={{ position: "absolute", left: size * 0.25, top: size * 0.42, width: size * 0.5, height: size * 0.48, borderWidth: stroke, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: size * 0.3, borderTopRightRadius: size * 0.3 }} />
-        <View style={{ position: "absolute", left: 0, top: size * 0.57, width: size * 0.28, height: size * 0.33, borderWidth: stroke, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: size * 0.2, borderTopRightRadius: size * 0.2 }} />
-        <View style={{ position: "absolute", right: 0, top: size * 0.57, width: size * 0.28, height: size * 0.33, borderWidth: stroke, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: size * 0.2, borderTopRightRadius: size * 0.2 }} />
+        <View style={{ position: "absolute", left: 0, top: size * 0.54, width: size * 0.35, height: size * 0.37, borderTopLeftRadius: size * 0.18, borderTopRightRadius: size * 0.18, borderBottomLeftRadius: size * 0.15, backgroundColor: color }} />
+        <View style={{ position: "absolute", right: 0, top: size * 0.54, width: size * 0.35, height: size * 0.37, borderTopLeftRadius: size * 0.18, borderTopRightRadius: size * 0.18, borderBottomRightRadius: size * 0.15, backgroundColor: color }} />
+        <View style={{ position: "absolute", left: size * 0.22, top: size * 0.42, width: size * 0.56, height: size * 0.52, borderTopLeftRadius: size * 0.28, borderTopRightRadius: size * 0.28, borderBottomLeftRadius: size * 0.2, borderBottomRightRadius: size * 0.2, backgroundColor: color }} />
+        <View style={{ position: "absolute", left: size * 0.08, top: size * 0.16, width: size * 0.3, height: size * 0.3, borderRadius: size, backgroundColor: color }} />
+        <View style={{ position: "absolute", right: size * 0.08, top: size * 0.16, width: size * 0.3, height: size * 0.3, borderRadius: size, backgroundColor: color }} />
+        <View style={{ position: "absolute", left: size * 0.34, top: 0, width: size * 0.32, height: size * 0.32, borderRadius: size, backgroundColor: color }} />
       </View>
     );
   }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { DeviceEventEmitter, View } from "react-native";
+import { formatMiningRate, MINING_RESTART_AFTER_HOURS } from "@duys/shared";
 import { api, ApiRecord } from "../../lib/api";
 import { Card, Screen, Text } from "../../components/ui";
 
@@ -39,6 +40,10 @@ export default function MineScreen() {
   const time = `${Math.floor(remaining / 3600000).toString().padStart(2, "0")}:${Math.floor((remaining % 3600000) / 60000).toString().padStart(2, "0")}:${Math.floor((remaining % 60000) / 1000).toString().padStart(2, "0")}`;
   const balance = typeof data?.balance === "string" ? Number(data.balance) : 0;
   const rate = typeof data?.ratePerHour === "string" ? Number(data.ratePerHour) : 0;
+  const rateValue = typeof data?.ratePerHour === "string" || typeof data?.ratePerHour === "number"
+    ? data.ratePerHour
+    : "0";
+  const sessionTimeLeft = active ? time : ready ? "Ready to claim" : "Inactive";
   const liveBalance = active && started
     ? balance + rate * Math.max(0, now - started) / 3600000
     : balance;
@@ -65,8 +70,8 @@ export default function MineScreen() {
           <Text variant="eyebrow">SESSION TIMING</Text>
           <Text variant="body">
             {data?.restartEligible === true
-              ? "Your 12-hour restart is ready. Tap Mine in the bottom navigation to restart."
-              : "The Mine button in the bottom navigation becomes ready to restart after 12 hours."}
+              ? `Your ${MINING_RESTART_AFTER_HOURS}-hour restart is ready. Tap Mine in the bottom navigation to restart.`
+              : `The Mine button in the bottom navigation becomes ready to restart after ${MINING_RESTART_AFTER_HOURS} hours.`}
           </Text>
         </Card>
       )}
@@ -75,15 +80,22 @@ export default function MineScreen() {
         <Text numberOfLines={2} style={{ width: "100%", fontSize: 24, fontWeight: "900" }}>{liveBalance.toFixed(8)} DUYS</Text>
         <Text variant="caption">Verified: {typeof data?.verifiedBalance === "string" ? data.verifiedBalance : "0"} DUYS</Text>
       </Card>
-      <Card style={{ flexDirection: "row", gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Text variant="caption">Earning rate</Text>
-          <Text style={{ color: "#b9f568", fontSize: 18, fontWeight: "900" }}>{typeof data?.ratePerHour === "string" ? data.ratePerHour : "0"} / h</Text>
+      <Card style={{ gap: 12 }}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="caption">Earning rate</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: "#b9f568", fontSize: 18, fontWeight: "900" }}>
+              +{formatMiningRate(rateValue)} DUYS/h
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text variant="caption">Time left</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`Time left: ${sessionTimeLeft}`} style={{ color: "#b9f568", fontSize: 18, fontWeight: "900" }}>
+              {sessionTimeLeft}
+            </Text>
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text variant="caption">Epoch</Text>
-          <Text style={{ color: "#b9f568", fontSize: 18, fontWeight: "900" }}>{String(data?.epoch ?? 0)}</Text>
-        </View>
+        <Text variant="caption">Epoch · {String(data?.epoch ?? 0)}</Text>
       </Card>
       {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
     </Screen>

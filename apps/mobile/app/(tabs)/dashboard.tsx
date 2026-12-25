@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
+import { formatMiningRate } from "@duys/shared";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Metric, Notice, PageHeader, Screen, Text, VerifiedBadge } from "../../components/ui";
+import { AppIcon, Button, Screen, Text, VerifiedBadge } from "../../components/ui";
 
 function display(value: unknown, fallback: string) {
   if (typeof value === "number") return value.toLocaleString();
@@ -12,6 +13,10 @@ function display(value: unknown, fallback: string) {
 
 function isRecord(value: unknown): value is ApiRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function initials(value: string) {
+  return value.split(/\s+/).map((part) => part[0] ?? "").slice(0, 2).join("").toUpperCase() || "DU";
 }
 
 export default function DashboardScreen() {
@@ -60,6 +65,9 @@ export default function DashboardScreen() {
   const timeLeft = active
     ? `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
     : claimReady ? "Ready to claim" : "No active session";
+  const rateValue = typeof data?.ratePerHour === "string" || typeof data?.ratePerHour === "number"
+    ? data.ratePerHour
+    : "0";
   const individualRows = Array.isArray(rankings?.individuals)
     ? rankings.individuals.filter((entry): entry is ApiRecord =>
         typeof entry === "object" && entry !== null
@@ -68,27 +76,36 @@ export default function DashboardScreen() {
   const globalRank = typeof profile?.id === "string"
     ? individualRows.find((entry) => entry.id === profile.id)?.rank
     : undefined;
+  const username = typeof profile?.username === "string" && profile.username.trim()
+    ? `@${profile.username.replace(/^@/, "")}`
+    : display(profile?.displayName, "DUYS member");
+  const apiBase = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+  const profilePhotoUrl = typeof profile?.profilePhotoKey === "string" && typeof profile.id === "string"
+    ? `${apiBase}/api/profile/photo/${profile.id}`
+    : null;
   const liveBalance =
     active && typeof data?.balance === "string" && typeof data?.sessionStartedAt === "string"
       ? Number(data.balance) +
         Number(display(data.ratePerHour, "0")) *
         Math.max(0, now - new Date(data.sessionStartedAt).getTime()) / (60 * 60 * 1000)
       : typeof data?.balance === "string" ? Number(data.balance) : 0;
+  const balanceText = liveBalance.toLocaleString("en-US", { maximumFractionDigits: 8 });
   return (
     <Screen>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Image
-            source={typeof profile?.profilePhotoKey === "string"
-              ? { uri: `${(process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}/api/profile/photo/${String(profile.id)}` }
-              : { uri: `${(process.env.EXPO_PUBLIC_WEB_URL ?? "").replace(/\/+$/, "")}/avatar-placeholder.svg` }}
-            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "#eef1f8" }}
-          />
-          <View>
-            <Text variant="caption">Good morning</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 68 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 11, flex: 1 }}>
+          {profilePhotoUrl ? (
+            <Image source={{ uri: profilePhotoUrl }} style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: "#eef1f8" }} />
+          ) : (
+            <View style={{ width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: "#dce5f2" }}>
+              <Text style={{ color: "#2747c8", fontSize: 16, fontWeight: "900" }}>{initials(username.replace(/^@/, ""))}</Text>
+            </View>
+          )}
+          <View style={{ flex: 1 }}>
+            <Text variant="body" style={{ color: "#181a23", marginTop: 0, lineHeight: 20 }}>Good morning,</Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Text variant="title">{display(profile?.username, display(profile?.displayName, "DUYS member"))}</Text>
-              {profile?.kycStatus === "APPROVED" && <VerifiedBadge size={16} />}
+              <Text numberOfLines={1} variant="title" style={{ fontSize: 17 }}>{username}</Text>
+              {profile?.kycStatus === "APPROVED" && <VerifiedBadge size={17} />}
             </View>
           </View>
         </View>
@@ -96,84 +113,127 @@ export default function DashboardScreen() {
           accessibilityRole="button"
           accessibilityLabel="Open stats"
           onPress={() => router.push("/stats")}
-          style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "#244334", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 }}
+          style={{ width: 42, height: 42, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}
         >
-          {[0, 1, 2, 3].map((dot) => <View key={dot} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#b9f568" }} />)}
+          <View style={{ gap: 5 }}>{[0, 1].map((dot) => <View key={dot} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#15182b" }} />)}</View>
+          <View style={{ gap: 5 }}>{[2, 3].map((dot) => <View key={dot} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#15182b" }} />)}</View>
         </Pressable>
       </View>
 
-      <View style={{ backgroundColor: "#182a82", borderRadius: 26, padding: 22, borderWidth: 1, borderColor: "#2d48a5" }}>
-        <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>CURRENT BALANCE</Text>
-        <Text numberOfLines={2} style={{ width: "100%", color: "#fff", fontSize: 32, lineHeight: 38, fontWeight: "900", marginTop: 8 }}>
-          {liveBalance.toFixed(8)} DUYS
-        </Text>
-        <View style={{ height: 1, backgroundColor: "#ffffff22", marginVertical: 16 }} />
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <View>
-            <Text variant="caption" style={{ color: "#b9c6ff" }}>EARNING RATE</Text>
-            <Text style={{ color: "#b9f568", fontSize: 20, fontWeight: "900" }}>
-              +{display(data?.ratePerHour, "0")} DUYS/h
+      <View style={{ alignSelf: "stretch", marginHorizontal: -22, paddingHorizontal: 22, paddingTop: 27, paddingBottom: 30, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderBottomLeftRadius: 42, borderBottomRightRadius: 42, backgroundColor: "#09052f", alignItems: "center", gap: 15 }}>
+        <Text variant="eyebrow" style={{ color: "#e5e3f5", fontSize: 13, letterSpacing: 0.3 }}>CURRENT BALANCE</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Balance information"
+          onPress={() => router.push("/stats")}
+          style={{ position: "absolute", right: 28, top: 75, width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: "#31c98a", alignItems: "center", justifyContent: "center" }}
+        >
+          <Text style={{ color: "#31c98a", fontSize: 17, fontWeight: "800" }}>i</Text>
+        </Pressable>
+        <View style={{ width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}>
+          <View style={{ width: 34, height: 34, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#20c98a" }}>
+            <Text style={{ color: "#fff", fontSize: 26, lineHeight: 29, fontWeight: "900" }}>↑</Text>
+          </View>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: "#fff", fontSize: 36, lineHeight: 43, fontWeight: "900", letterSpacing: -1.3 }}>
+            {balanceText}
+          </Text>
+          <Text style={{ color: "#fff", fontFamily: "serif", fontSize: 18 }}>DUYS</Text>
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 25, backgroundColor: "#292552", maxWidth: "100%" }}>
+          <View style={{ flexShrink: 1 }}>
+            <Text numberOfLines={1} variant="caption" style={{ color: "#fff", fontSize: 8 }}>EARNING RATE</Text>
+            <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: "#31db9b", fontSize: 15, fontWeight: "900" }}>+{formatMiningRate(rateValue)}</Text>
+              <Text style={{ color: "#fff", fontSize: 10 }}>DUYS/h</Text>
+            </View>
+          </View>
+          <View style={{ width: 1, height: 25, backgroundColor: "#ffffff40" }} />
+          <View style={{ flexShrink: 1, alignItems: "center" }}>
+            <Text numberOfLines={1} variant="caption" style={{ color: "#d4d1ed", fontSize: 8 }}>TIME LEFT</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`Time left: ${timeLeft}`} style={{ color: "#fff", fontSize: 11, fontWeight: "800" }}>
+              {active ? timeLeft : claimReady ? "Ready" : "Inactive"}
             </Text>
           </View>
         </View>
+        <View style={{ flexDirection: "row", gap: 6, marginTop: 3 }} accessibilityElementsHidden>
+          {[0, 1, 2].map((dot) => <View key={dot} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dot === 0 ? "#fff" : "#ffffff60" }} />)}
+        </View>
       </View>
 
-      <View>
-        <Text variant="title" style={{ marginBottom: 12 }}>Overview</Text>
+      <View style={{ gap: 9 }}>
+        <Text variant="title" style={{ fontSize: 21, textTransform: "uppercase" }}>Overview</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12, paddingRight: 12 }}
+          contentContainerStyle={{ gap: 14, paddingRight: 22 }}
         >
-          <Card style={{ flex: 1, backgroundColor: "#17266f", borderColor: "#17266f", minHeight: 150 }}>
-            <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>AMBASSADOR · L17</Text>
-            <Text style={{ fontSize: 30, fontWeight: "900" }}>{display(data?.taskCompletions, "0")}</Text>
-            <Text variant="caption" style={{ color: "#d8e0ff" }}>Tasks completed</Text>
-            <Text variant="caption" style={{ color: "#d8e0ff", marginTop: 8 }}>Referrals · {display(data?.taskCompletions, "0")}</Text>
-          </Card>
-          <Card style={{ flex: 1, backgroundColor: "#17266f", borderColor: "#17266f", minHeight: 150 }}>
-            <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>REFER</Text>
-            <Text style={{ fontSize: 30, fontWeight: "900" }}>{globalRank ? `#${String(globalRank)}` : "-"}</Text>
-            <Text variant="caption" style={{ color: "#d8e0ff" }}>Global rank</Text>
-          </Card>
-          <Card style={{ width: 220, backgroundColor: "#17266f", borderColor: "#17266f", minHeight: 150 }}>
-            <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>WEEKLY MINING</Text>
-            <Text style={{ fontSize: 30, fontWeight: "900" }}>{display(data?.sessionClaims, "0")}</Text>
+          <View style={{ width: 278, minHeight: 156, padding: 18, borderRadius: 24, backgroundColor: "#171079", overflow: "hidden" }}>
+            <View style={{ position: "absolute", right: 14, top: 13, width: 150, height: 150, borderRadius: 80, borderWidth: 1, borderColor: "#ffffff12" }} />
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+              <Text variant="eyebrow" style={{ color: "#fff", fontSize: 13, letterSpacing: 0 }}>AMBASSADOR</Text>
+              <Text variant="caption" style={{ color: "#fff", fontWeight: "800" }}>{profile?.kycStatus === "APPROVED" ? "VERIFIED" : "MEMBER"}</Text>
+            </View>
+            <View style={{ flexDirection: "row", gap: 20, marginTop: 22 }}>
+              <View style={{ flex: 1 }}>
+                <Text variant="caption" style={{ color: "#a9a7d5", fontSize: 10 }}>REFERRALS</Text>
+                <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900" }}>{team.length.toLocaleString()}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="caption" style={{ color: "#a9a7d5", fontSize: 10 }}>GLOBAL RANK</Text>
+                <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900" }}>{globalRank ? `#${String(globalRank)}` : "-"}</Text>
+              </View>
+            </View>
+            <Text variant="caption" style={{ color: "#e1dfff", fontSize: 10, marginTop: 12 }}>Build your DUYS community together.</Text>
+          </View>
+          <View style={{ width: 218, minHeight: 156, padding: 18, borderRadius: 24, backgroundColor: "#171079" }}>
+            <Text variant="eyebrow" style={{ color: "#fff", letterSpacing: 0 }}>REFERRALS</Text>
+            <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900", marginTop: 18 }}>{team.length.toLocaleString()}</Text>
+            <Text variant="caption" style={{ color: "#d8e0ff" }}>Team users</Text>
+            <Text variant="caption" style={{ color: "#d8e0ff", marginTop: 6 }}>View team activity</Text>
+          </View>
+          <View style={{ width: 218, minHeight: 156, padding: 18, borderRadius: 24, backgroundColor: "#171079" }}>
+            <Text variant="eyebrow" style={{ color: "#fff", letterSpacing: 0 }}>MINING</Text>
+            <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900", marginTop: 18 }}>{display(data?.sessionClaims, "0")}</Text>
             <Text variant="caption" style={{ color: "#d8e0ff" }}>Sessions claimed</Text>
-          </Card>
+            <Text variant="caption" style={{ color: "#d8e0ff", marginTop: 6 }}>{active ? "Live session" : "Server-tracked"}</Text>
+          </View>
         </ScrollView>
       </View>
 
-      <Pressable onPress={() => router.push("/(tabs)/team")} style={{ backgroundColor: "#2747c8", borderRadius: 18, padding: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <Pressable onPress={() => router.push("/(tabs)/team")} style={{ backgroundColor: "#2915e6", borderRadius: 20, padding: 16, flexDirection: "row", alignItems: "center", gap: 14, overflow: "hidden" }}>
+        <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+          <AppIcon name="team" color="#15182b" size={25} />
+        </View>
         <View style={{ flex: 1, gap: 5 }}>
-          <Text variant="eyebrow" style={{ color: "#d8e0ff" }}>Invite friends</Text>
-          <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Grow your team</Text>
+          <Text style={{ color: "#fff", fontWeight: "900", fontSize: 18 }}>Invite Friends</Text>
+          <Text variant="caption" style={{ color: "#e2e0ff" }}>Grow your DUYS team with eligible referral rewards.</Text>
         </View>
-        <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: "#2747c8", fontWeight: "900" }}>GO</Text>
-        </View>
+        <Text style={{ color: "#fff", fontSize: 25, fontWeight: "700" }}>&gt;</Text>
       </Pressable>
 
       <View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <Text variant="title">Team</Text>
-          <Pressable onPress={() => router.push("/(tabs)/team")}><Text style={{ color: "#2747c8", fontWeight: "800" }}>More</Text></Pressable>
+          <Text variant="title" style={{ fontSize: 21, textTransform: "uppercase" }}>Team</Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push("/(tabs)/team")}><Text style={{ color: "#2747c8", fontSize: 14, fontWeight: "700" }}>View team</Text></Pressable>
         </View>
         {team.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 12 }}>
             {team.map((member, index) => (
               <View key={typeof member.id === "string" ? member.id : `team-${index}`} style={{ width: 86, alignItems: "center" }}>
-                <Image
-                  source={{ uri: `${(process.env.EXPO_PUBLIC_WEB_URL ?? "").replace(/\/+$/, "")}/avatar-placeholder.svg` }}
-                  style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: "#eef1f8", borderWidth: 3, borderColor: "#fff" }}
-                />
+                {typeof member.profilePhotoUrl === "string" ? (
+                  <Image source={{ uri: `${apiBase}${member.profilePhotoUrl}` }} style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: "#eef1f8", borderWidth: 3, borderColor: "#fff" }} />
+                ) : (
+                  <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: "#dce5f2", borderWidth: 3, borderColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+                    <Text style={{ color: "#2747c8", fontSize: 17, fontWeight: "900" }}>{initials(typeof member.displayName === "string" ? member.displayName : "DU")}</Text>
+                  </View>
+                )}
                 <Text numberOfLines={1} style={{ marginTop: 6, fontSize: 10, fontWeight: "700", color: "#74798d" }}>
                   {typeof member.displayName === "string" ? member.displayName : "Member"}
                 </Text>
               </View>
             ))}
             <Pressable onPress={() => router.push("/(tabs)/team")} style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: "#eef1f8", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: "#2747c8", fontWeight: "900" }}>More</Text>
+              <Text style={{ color: "#2747c8", fontSize: 11, fontWeight: "900" }}>More</Text>
             </Pressable>
           </ScrollView>
         ) : (
