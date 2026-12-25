@@ -305,6 +305,7 @@ button, input { font: inherit; }
 .reference-session-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .reference-session-actions > div { display: grid; gap: 4px; }
 .reference-session-actions span { color: #74798d; font-size: 10px; }
+.reference-mining-hint { max-width: 60%; margin: 0; color: #74798d; font-size: 11px; line-height: 1.5; text-align: right; }
 .wallet-address-input { width: min(420px, 100%); min-height: 42px; border: 1px solid #dedfe8; border-radius: 9px; padding: 0 12px; color: #15182b; background: #fff; font-family: monospace; font-size: 12px; }
 .profile-status-row small { color: #777a8a; font-size: 9px; }
 .stats-page > .page-intro { display: none; }
@@ -525,13 +526,15 @@ button, input { font: inherit; }
   .toast-region { bottom: 90px; }
   .page-stack { width: 100%; min-width: 0; padding-top: 18px; }
   .reference-dashboard { max-width: 100%; gap: 14px; }
+  .reference-dashboard { width: min(100%, calc(100vw - 32px)); min-width: 0; }
+  .reference-dashboard > * { min-width: 0; }
   .reference-profile { min-height: 68px; }
   .reference-profile strong { font-size: 17px; }
   .reference-stats-button { width: 40px; height: 40px; }
-  .reference-balance { min-height: 178px; padding: 20px; border-radius: 20px; }
-  .reference-balance > strong { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(26px, 8vw, 36px); }
-  .reference-balance-footer { align-items: center; }
-  .reference-balance-footer b { font-size: 15px; }
+  .reference-balance { width: 100%; min-width: 0; min-height: 178px; padding: 20px; border-radius: 20px; }
+  .reference-balance > strong { display: block; width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(20px, 7.5vw, 32px); line-height: 1.1; }
+  .reference-balance-footer { min-width: 0; align-items: center; }
+  .reference-balance-footer b { font-size: clamp(13px, 4vw, 15px); overflow-wrap: anywhere; }
   .reference-action { min-width: 68px; min-height: 40px; }
   .reference-network { min-height: 78px; padding: 13px 15px; }
   .reference-network-mark { width: 48px; height: 48px; flex-basis: 48px; }
@@ -541,6 +544,8 @@ button, input { font: inherit; }
   .reference-invite { min-height: 76px; }
   .reference-team-strip { width: 100%; }
   .reference-team-member { width: 64px; flex-basis: 64px; }
+  .reference-session-actions { align-items: flex-start; flex-direction: column; }
+  .reference-mining-hint { max-width: none; text-align: left; }
   .app-layout { display: block; }
   .app-main { width: 100%; max-width: 480px; min-width: 0; margin: 0 auto; padding: 0 16px 88px; }
   .app-sidebar { display: none; }

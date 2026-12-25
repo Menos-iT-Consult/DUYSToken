@@ -28,9 +28,10 @@ export const colors = {
 type TextProps = PropsWithChildren<{
   variant?: "eyebrow" | "hero" | "title" | "body" | "caption";
   style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
 }>;
 
-export function Text({ variant, style, children }: TextProps) {
+export function Text({ variant, style, children, numberOfLines }: TextProps) {
   const variants: Record<NonNullable<TextProps["variant"]>, TextStyle> = {
     eyebrow: { color: colors.accent, fontSize: 12, fontWeight: "800", letterSpacing: 1.8 },
     hero: { color: colors.text, fontSize: 34, fontWeight: "800", lineHeight: 40, marginTop: 12 },
@@ -38,7 +39,84 @@ export function Text({ variant, style, children }: TextProps) {
     body: { color: colors.muted, fontSize: 15, lineHeight: 23, marginTop: 8 },
     caption: { color: colors.muted, fontSize: 12, lineHeight: 18 }
   };
-  return <NativeText style={[{ color: colors.text }, variant ? variants[variant] : null, style]}>{children}</NativeText>;
+  return <NativeText numberOfLines={numberOfLines} style={[{ color: colors.text }, variant ? variants[variant] : null, style]}>{children}</NativeText>;
+}
+
+export type AppIconName = "home" | "tasks" | "mine" | "team" | "profile";
+
+export function AppIcon({
+  name,
+  color = colors.muted,
+  size = 22
+}: {
+  name: AppIconName;
+  color?: string;
+  size?: number;
+}) {
+  const stroke = Math.max(1.5, size * 0.08);
+  const line = (key: string, width: number, height: number, left: number, top: number, rotation: string) => (
+    <View
+      key={key}
+      style={{
+        position: "absolute",
+        width,
+        height,
+        left,
+        top,
+        borderRadius: height,
+        backgroundColor: color,
+        transform: [{ rotate: rotation }]
+      }}
+    />
+  );
+
+  if (name === "home") {
+    return (
+      <View style={{ width: size, height: size }}>
+        {line("roof-left", size * 0.52, stroke, size * 0.04, size * 0.34, "-45deg")}
+        {line("roof-right", size * 0.52, stroke, size * 0.45, size * 0.02, "45deg")}
+        <View style={{ position: "absolute", left: size * 0.24, bottom: size * 0.05, width: size * 0.52, height: size * 0.42, borderWidth: stroke, borderTopWidth: 0, borderColor: color, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
+      </View>
+    );
+  }
+
+  if (name === "tasks") {
+    return (
+      <View style={{ width: size, height: size, borderWidth: stroke, borderColor: color, borderRadius: size, alignItems: "center", justifyContent: "center" }}>
+        {line("check-short", size * 0.3, stroke, size * 0.22, size * 0.52, "45deg")}
+        {line("check-long", size * 0.48, stroke, size * 0.39, size * 0.43, "-48deg")}
+      </View>
+    );
+  }
+
+  if (name === "mine") {
+    return (
+      <View style={{ width: size, height: size }}>
+        {line("pick-head", size * 0.9, stroke, size * 0.06, size * 0.24, "-18deg")}
+        {line("pick-shaft", stroke, size * 0.78, size * 0.48, size * 0.2, "34deg")}
+      </View>
+    );
+  }
+
+  if (name === "team") {
+    return (
+      <View style={{ width: size, height: size }}>
+        <View style={{ position: "absolute", left: size * 0.39, top: size * 0.03, width: size * 0.27, height: size * 0.27, borderRadius: size, backgroundColor: color }} />
+        <View style={{ position: "absolute", left: size * 0.06, top: size * 0.2, width: size * 0.22, height: size * 0.22, borderRadius: size, backgroundColor: color }} />
+        <View style={{ position: "absolute", right: size * 0.06, top: size * 0.2, width: size * 0.22, height: size * 0.22, borderRadius: size, backgroundColor: color }} />
+        <View style={{ position: "absolute", left: size * 0.25, top: size * 0.42, width: size * 0.5, height: size * 0.48, borderWidth: stroke, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: size * 0.3, borderTopRightRadius: size * 0.3 }} />
+        <View style={{ position: "absolute", left: 0, top: size * 0.57, width: size * 0.28, height: size * 0.33, borderWidth: stroke, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: size * 0.2, borderTopRightRadius: size * 0.2 }} />
+        <View style={{ position: "absolute", right: 0, top: size * 0.57, width: size * 0.28, height: size * 0.33, borderWidth: stroke, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: size * 0.2, borderTopRightRadius: size * 0.2 }} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ width: size, height: size }}>
+      <View style={{ position: "absolute", left: size * 0.36, top: size * 0.04, width: size * 0.28, height: size * 0.28, borderWidth: stroke, borderColor: color, borderRadius: size }} />
+      <View style={{ position: "absolute", left: size * 0.17, top: size * 0.46, width: size * 0.66, height: size * 0.45, borderWidth: stroke, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: size * 0.34, borderTopRightRadius: size * 0.34 }} />
+    </View>
+  );
 }
 
 export function Screen({ children }: PropsWithChildren) {

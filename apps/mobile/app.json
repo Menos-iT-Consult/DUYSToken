@@ -5,12 +5,17 @@
     "scheme": "duys",
     "plugins": ["expo-router"],
     "newArchEnabled": true,
+    "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.duys.cloudrewards",
       "supportsTablet": false
     },
     "android": {
-      "package": "com.duys.cloudrewards"
+      "package": "com.duys.cloudrewards",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#17266f"
+      }
     }
   }
 }

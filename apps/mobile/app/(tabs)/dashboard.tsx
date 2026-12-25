@@ -20,7 +20,6 @@ export default function DashboardScreen() {
   const [rankings, setRankings] = useState<ApiRecord | null>(null);
   const [team, setTeam] = useState<ApiRecord[]>([]);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   const refresh = useCallback(async () => {
@@ -50,22 +49,6 @@ export default function DashboardScreen() {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-
-  async function changeSession(action: "start" | "claim") {
-    setBusy(true);
-    setError("");
-    try {
-      const result = action === "start"
-        ? await api.startSession()
-        : await api.claimSession(data?.restartEligible === true);
-      setData(result);
-      await refresh();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Could not update your session.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   const active = data?.active === true || data?.status === "ACTIVE";
   const claimReady = data?.availableToClaim === true || data?.status === "READY_TO_CLAIM";
@@ -121,7 +104,7 @@ export default function DashboardScreen() {
 
       <View style={{ backgroundColor: "#182a82", borderRadius: 26, padding: 22, borderWidth: 1, borderColor: "#2d48a5" }}>
         <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>CURRENT BALANCE</Text>
-        <Text style={{ color: "#fff", fontSize: 42, lineHeight: 48, fontWeight: "900", marginTop: 8 }}>
+        <Text numberOfLines={2} style={{ width: "100%", color: "#fff", fontSize: 32, lineHeight: 38, fontWeight: "900", marginTop: 8 }}>
           {liveBalance.toFixed(8)} DUYS
         </Text>
         <View style={{ height: 1, backgroundColor: "#ffffff22", marginVertical: 16 }} />

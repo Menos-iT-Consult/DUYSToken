@@ -47,9 +47,7 @@ async function readJson(response: Response) {
 export function AccountMiningDashboard(props: Props) {
   const [session, setSession] = useState<SessionState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [timeLeft, setTimeLeft] = useState("");
   const [liveNow, setLiveNow] = useState(Date.now());
   const [referralCount, setReferralCount] = useState(0);
@@ -137,49 +135,11 @@ export function AccountMiningDashboard(props: Props) {
     void loadOverview();
   }, []);
 
-  async function startSession() {
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await readJson(await fetch("/api/mining/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idempotencyKey: crypto.randomUUID() })
-      }));
-      setNotice("Mining session started.");
-      dispatchToast("success", "Mining session started.");
-      await loadOverview();
-    } catch (startError) {
-      const message = startError instanceof Error ? startError.message : "Could not start mining.";
-      setError(message);
-      dispatchToast("error", message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function claimSession() {
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const result = await readJson(await fetch("/api/mining/claim", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idempotencyKey: crypto.randomUUID(), restart: session?.restartEligible === true })
-      }));
-      setNotice(`${result.amount} DUYS was added to your balance.`);
-      dispatchToast("success", `${result.amount} DUYS was added to your balance.`);
-      await loadOverview();
-    } catch (claimError) {
-      const message = claimError instanceof Error ? claimError.message : "Could not claim reward.";
-      setError(message);
-      dispatchToast("error", message);
-    } finally {
-      setBusy(false);
-    }
-  }
+  useEffect(() => {
+    const refresh = () => void loadSession();
+    window.addEventListener("duys:mining-updated", refresh);
+    return () => window.removeEventListener("duys:mining-updated", refresh);
+  }, []);
 
   const balance = session ? Number(session.balance) : 0;
   const liveBalance =
@@ -192,7 +152,6 @@ export function AccountMiningDashboard(props: Props) {
   return (
     <div className="reference-dashboard">
       {error && <p className="auth-error" role="alert">{error}</p>}
-      {notice && <p className="kyc-notice" role="status">{notice}</p>}
 
       <header className="reference-profile">
         <div>
@@ -267,18 +226,19 @@ export function AccountMiningDashboard(props: Props) {
       <div id="mine" className="reference-mine-panel">
         <Panel title="Mining session" description={timeLeft ? `Time remaining: ${timeLeft}` : "Server-tracked reward session"}>
           <div className="reference-session-actions">
-            <div><span>Current status</span><strong>{active ? "Mining" : ready ? "Ready to claim" : "Inactive"}</strong></div>
-            {active && session?.restartEligible ? (
-              <button className="button button-primary" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Restarting..." : "Restart 24-hour session"}</button>
-            ) : active ? (
-              <button className="button button-secondary" type="button" disabled>Mining in progress</button>
-            ) : ready ? (
-              <button className="button button-primary" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Claiming..." : "Claim reward"}</button>
-            ) : session?.restartEligible ? (
-              <button className="button button-primary" type="button" disabled={busy} onClick={() => void claimSession()}>{busy ? "Restarting..." : "Restart 24-hour session"}</button>
-            ) : (
-              <button className="button button-primary" type="button" disabled={busy} onClick={() => void startSession()}>{busy ? "Starting..." : "Start mining"}</button>
-            )}
+            <div>
+              <span>Current status</span>
+              <strong>{active ? "Mining" : ready ? "Ready to claim" : "Inactive"}</strong>
+            </div>
+            <p className="reference-mining-hint">
+              {active && session?.restartEligible
+                ? "Tap Mine in the bottom navigation to restart your session."
+                : active
+                  ? "Mining can be restarted after 12 hours from the bottom navigation."
+                  : ready
+                    ? "Tap Mine in the bottom navigation to collect your reward."
+                    : "Tap Mine in the bottom navigation to start mining."}
+            </p>
           </div>
         </Panel>
       </div>

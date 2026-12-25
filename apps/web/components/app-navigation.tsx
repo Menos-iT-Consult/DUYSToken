@@ -1,20 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import type { UserRole } from "@prisma/client";
+import { dispatchToast } from "./toast";
 
 type NavigationItem = {
   href: string;
   label: string;
-  icon: "dashboard" | "tasks" | "kyc" | "claim" | "referrals" | "leaderboard" | "admin";
+  icon: "dashboard" | "tasks" | "kyc" | "claim" | "referrals" | "leaderboard" | "admin" | "mine";
 };
+
+type MiningStatus = {
+  active: boolean;
+  availableToClaim: boolean;
+  restartEligible: boolean;
+};
+
+function isMiningStatus(value: unknown): value is MiningStatus {
+  return typeof value === "object" && value !== null &&
+    "active" in value && typeof value.active === "boolean" &&
+    "availableToClaim" in value && typeof value.availableToClaim === "boolean" &&
+    "restartEligible" in value && typeof value.restartEligible === "boolean";
+}
 
 const icons: Record<NavigationItem["icon"], React.ReactNode> = {
   dashboard: <><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></>,
   tasks: <><path d="M9 11l2 2 4-4" /><circle cx="12" cy="12" r="9" /></>,
   kyc: <><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6l7-3z" /><path d="M9.5 12l1.7 1.7 3.8-4" /></>,
+  mine: <><path d="M3 7c4.5-3.5 10-3.5 14 0l4 4-3 3-4-4c-2.5-1.5-5.2-.8-7 1" /><path d="m11 11-6 9m11-8-5 6" /></>,
   claim: <><path d="M4 7h16v10H4z" /><path d="M8 7V5h8v2M8 12h8" /></>,
   referrals: <><circle cx="8" cy="8" r="3" /><circle cx="17" cy="7" r="2" /><path d="M3 20c.5-4 2.2-6 5-6s4.5 2 5 6M14 13c2.2 0 3.7 1.4 4 4" /></>,
   leaderboard: <><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7" /></>,
@@ -39,7 +54,10 @@ export function AppNavigation({
   const [open, setOpen] = useState(false);
   const [adminMode, setAdminMode] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const [mineRestartEligible, setMineRestartEligible] = useState(false);
+  const [mineBusy, setMineBusy] = useState(false);
+  const mineBusyRef = useRef(false);
 
   useEffect(() => {
     const syncMode = () => setAdminMode(window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/"));
@@ -75,6 +93,72 @@ export function AppNavigation({
     };
   }, [signedIn, adminMode]);
 
+  async function activateMining() {
+    if (mineBusyRef.current) return;
+    mineBusyRef.current = true;
+    setMineBusy(true);
+    try {
+      let successMessage = "";
+      const statusResponse = await fetch("/api/mining/session", { cache: "no-store" });
+      const status = await statusResponse.json().catch(() => null);
+      if (!statusResponse.ok || !isMiningStatus(status)) {
+        throw new Error(status?.error?.message ?? "Could not check mining status.");
+      }
+      setMineRestartEligible(status.restartEligible === true);
+
+      if (status.active === true && status.restartEligible !== true) {
+        dispatchToast("info", "You can restart mining after 12 hours.");
+        return;
+      }
+
+      if (status.restartEligible === true || status.availableToClaim === true) {
+        const response = await fetch("/api/mining/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            idempotencyKey: crypto.randomUUID(),
+            restart: status.restartEligible === true
+          })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(result?.error?.message ?? "Could not claim the mining reward.");
+        }
+        if (typeof result?.amount !== "string") {
+          throw new Error("The mining response did not include the claimed reward.");
+        }
+        successMessage = status.restartEligible === true
+          ? `${result.amount} DUYS added. Your next mining session has started.`
+          : `${result.amount} DUYS added to your balance.`;
+      } else {
+        const response = await fetch("/api/mining/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idempotencyKey: crypto.randomUUID() })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(result?.error?.message ?? "Could not start mining.");
+        }
+        successMessage = "Mining session started.";
+      }
+
+      const updatedResponse = await fetch("/api/mining/session", { cache: "no-store" });
+      const updatedStatus = await updatedResponse.json().catch(() => null);
+      if (!updatedResponse.ok || !isMiningStatus(updatedStatus)) {
+        throw new Error(updatedStatus?.error?.message ?? "Mining started, but the updated status could not be loaded.");
+      }
+      setMineRestartEligible(updatedStatus.restartEligible === true);
+      window.dispatchEvent(new Event("duys:mining-updated"));
+      dispatchToast("success", successMessage);
+    } catch (error) {
+      dispatchToast("error", error instanceof Error ? error.message : "Could not update mining.");
+    } finally {
+      mineBusyRef.current = false;
+      setMineBusy(false);
+    }
+  }
+
   const adminItems: NavigationItem[] = [
     { href: "/admin", label: "Overview", icon: "admin" },
     { href: "/admin/settings", label: "Settings", icon: "admin" },
@@ -89,7 +173,7 @@ export function AppNavigation({
     ? [
         { href: "/dashboard", label: "Home", icon: "dashboard" },
         { href: "/dashboard#mining-tasks", label: "Tasks", icon: "tasks" },
-        { href: "/dashboard#mine", label: "Mine", icon: "kyc" },
+        { href: "/dashboard#mine", label: "Mine", icon: "mine" },
         { href: "/referrals", label: "Team", icon: "referrals" },
         { href: "/profile", label: "Profile", icon: "admin" }
       ]
@@ -119,7 +203,15 @@ export function AppNavigation({
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => setOpen(false)}
+              onClick={(event) => {
+                if (item.label === "Mine") {
+                  event.preventDefault();
+                  setOpen(false);
+                  router.push(item.href);
+                } else {
+                  setOpen(false);
+                }
+              }}
               className={item.href !== "/" && (pathname === item.href || pathname.startsWith(item.href.split("#")[0])) ? "active" : ""}
               aria-current={pathname === item.href ? "page" : undefined}
             >
@@ -152,6 +244,13 @@ export function AppNavigation({
               key={item.href}
               href={item.href}
               className={item.label === "Mine" && mineRestartEligible ? "mine-restart-ready" : ""}
+              aria-disabled={item.label === "Mine" && mineBusy}
+              onClick={(event) => {
+                if (item.label !== "Mine") return;
+                event.preventDefault();
+                router.push(item.href);
+                void activateMining();
+              }}
             >
               <span><Icon name={item.icon} /></span>
               <small>{item.label}</small>
