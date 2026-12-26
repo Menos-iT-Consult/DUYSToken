@@ -154,6 +154,7 @@ export function AccountMiningDashboard(props: Props) {
   }, []);
 
   const balance = session ? Number(session.balance) : 0;
+  const ready = session?.availableToClaim === true;
   const liveBalance =
     session?.active && session.sessionStartedAt
       ? balance + Number(session.ratePerHour) * Math.max(0, liveNow - new Date(session.sessionStartedAt).getTime()) / 3600000
