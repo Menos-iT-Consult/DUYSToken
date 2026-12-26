@@ -5,6 +5,7 @@ import { ApiError, jsonError, readJson, requiredConfigValue } from "@/lib/api";
 import { lockRewardLedger, lockUser, decimalString } from "@/lib/transactions";
 import { getSystemConfig } from "@/lib/system-config";
 import { rewardBalanceUpdateForKyc } from "@/lib/reward-balance";
+import { assertRewardBudgetAvailable } from "@/lib/reward-budget";
 import { onboardingSchema } from "@duys/shared";
 
 export async function POST(request: Request) {
@@ -90,40 +91,45 @@ export async function POST(request: Request) {
           SELECT COALESCE(SUM("totalMined"), 0)::text AS total FROM "User"
         `;
         const epoch = calculateCurrentEpoch(totals[0]?.total ?? "0", halvingThreshold, manualEpoch);
+        const signupAmount = decimalString(signupBonus);
+        const referrerBonus = decimalString(signupBonus * referrerRate);
+        const rewards = referrerBonus === "0.00000000"
+          ? [signupAmount]
+          : [signupAmount, referrerBonus];
+        await assertRewardBudgetAvailable(tx, rewards, totals[0]?.total ?? "0");
         await tx.user.update({
           where: { id: current.id },
           data: {
-            ...rewardBalanceUpdateForKyc(current.kycStatus, decimalString(signupBonus)),
-            totalMined: { increment: decimalString(signupBonus) }
+            ...rewardBalanceUpdateForKyc(current.kycStatus, signupAmount),
+            totalMined: { increment: signupAmount }
           }
         });
         await tx.miningLog.create({
           data: {
             userId: current.id,
             type: "REFERRAL_BONUS",
-            amount: decimalString(signupBonus),
+            amount: signupAmount,
             epochSnapshot: epoch,
-            rateSnapshot: decimalString(signupBonus),
+            rateSnapshot: signupAmount,
             idempotencyKey: `referee-signup:${current.id}`
           }
         });
 
-        const referrerBonus = signupBonus * referrerRate;
-        if (referrerBonus > 0) {
+        if (referrerBonus !== "0.00000000") {
           await tx.user.update({
             where: { id: referrer.id },
             data: {
-              ...rewardBalanceUpdateForKyc(referrer.kycStatus, decimalString(referrerBonus)),
-              totalMined: { increment: decimalString(referrerBonus) }
+              ...rewardBalanceUpdateForKyc(referrer.kycStatus, referrerBonus),
+              totalMined: { increment: referrerBonus }
             }
           });
           await tx.miningLog.create({
             data: {
               userId: referrer.id,
               type: "REFERRAL_BONUS",
-              amount: decimalString(referrerBonus),
+              amount: referrerBonus,
               epochSnapshot: epoch,
-              rateSnapshot: decimalString(referrerBonus),
+              rateSnapshot: referrerBonus,
               idempotencyKey: `referrer-signup:${current.id}`
             }
           });

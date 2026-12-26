@@ -39,6 +39,7 @@ identify themselves with the mobile-client header.
 | `/api/claims/prepare` | POST | User |
 | `/api/admin/config` | GET, POST, PATCH, DELETE | Admin; writes require `SUPER_ADMIN` |
 | `/api/admin/environment` | GET | `SUPER_ADMIN`; configured status only, no values |
+| `/api/admin/tokenomics/reserve` | GET | `SUPER_ADMIN`; live read-only BSC token/claim contract details |
 | `/api/admin/audit` | GET | `OPS_MODERATOR` or `SUPER_ADMIN` |
 
 Mining start and claim requests require an `idempotencyKey`. Mining tasks can be completed once per onboarded user; a failed link comparison
@@ -63,6 +64,18 @@ the user actually followed, read, reacted, or shared the linked content.
 The settings page edits validated database-backed runtime values and only reports
 whether selected Vercel environment variables are present. Secret values remain in
 Vercel and are not returned by the environment-status endpoint.
+
+Tokenomics proposal percentages and vesting assumptions are editable under
+`/admin/settings`; proposed allocation percentages must total 100. The community
+reward cap is enforced before session, referral, ad, and task credits are recorded,
+and cannot exceed the configured community allocation. The cumulative claim
+authorization cap is enforced before a new signature is prepared. Both caps are
+serialized with reward and claim writes and recorded in the admin audit log.
+`/api/admin/tokenomics/reserve` reads the configured token balance, claim contract
+signer, backend signer-key match, configured treasury address, and cumulative
+claimed amount from the configured BSC RPC. This display is read-only; it does
+not reserve or transfer tokens, and does not replace independent treasury
+reconciliation.
 
 The browser uploads directly to R2, so configure bucket CORS for the exact production
 web origin, `PUT`, `Content-Type`, and `x-amz-meta-sha256`. Do not enable public object

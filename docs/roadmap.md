@@ -9,8 +9,8 @@ mainnet launch is complete.
 
 ## Phase 0 — Platform foundation
 
-**Repository status: implemented in code; deployment and operational status
-must be verified.**
+**Repository status: core flows and configurable reward caps are implemented;
+deployment and operational status must be verified.**
 
 - Web and Expo mobile account experiences.
 - Account authentication, onboarding, referrals, and leaderboards.
@@ -29,10 +29,10 @@ reward reconciliation.
 
 **Proposed next focus.**
 
-- Define and implement a lifetime cap for off-chain rewards that is consistent
-  with the approved community allocation and actual claim-pool funding.
+- Verify and monitor the configurable lifetime reward cap against the approved
+  community allocation and actual claim-pool funding.
 - Reconcile platform reward liabilities, verified balances, pending balances,
-  treasury reserves, and on-chain claim-contract holdings.
+  treasury reserves, and the live on-chain claim-contract balance.
 - Add operational dashboards and alerts for claim failures, duplicate events,
   unusual reward patterns, and depleted reserves.
 - Test session, referral, task, ad, KYC, and claim edge cases with controlled

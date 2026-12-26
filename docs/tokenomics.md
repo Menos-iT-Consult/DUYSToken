@@ -36,6 +36,9 @@ as separate token balances, vesting contracts, or on-chain limits.
 These figures are a starting proposal only. Before publication as final terms,
 the project must approve the allocations, identify accountable custodians,
 specify recipients and eligibility, and publish wallet-level disclosures.
+The seeded percentages are editable by a super administrator in
+`/admin/settings`; the public tokenomics page reflects the configured proposal.
+Editing these values does not transfer, vest, or lock tokens.
 
 ## 3. Proposed release controls
 
@@ -43,26 +46,37 @@ The following are planning assumptions for review, not implemented contract
 features:
 
 - **Community rewards:** release only as rewards are earned under published
-  rules, within a hard lifetime cap of 550,000,000 DUYS. The cap must be
-  enforced by the reward service and reconciled to funded on-chain claims.
+  rules, within the configurable lifetime cap (seeded at 550,000,000 DUYS).
+  The reward service enforces the cap across session, referral, ad, and task
+  credits. The cap is editable in `/admin/settings`.
 - **Ecosystem growth:** milestone-based grants and partnerships with public
   reporting; proposed release period of 48 months.
 - **Liquidity:** staged deployment only after market, legal, and custody
-  reviews. Any liquidity-provider token lock and its duration must be
-  independently verifiable before launch.
-- **Treasury reserve:** multisignature custody and documented approval for
-  withdrawals; publish periodic balance and use-of-funds reports.
+  reviews. The proposed lock duration is configurable; zero means no lock term
+  has been set. Any lock must be independently verifiable before launch.
+- **Treasury reserve:** the proposed release period is configurable; zero means
+  no schedule is set. Multisignature custody and documented withdrawal approval
+  remain required.
 - **Core contributors:** proposed 12-month cliff followed by 36 months of
   monthly vesting.
 - **Advisors:** proposed 6-month cliff followed by 18 months of monthly
   vesting, tied to written service agreements.
 - **Launch/community distribution:** publish eligibility, exclusions, claim
   windows, and anti-abuse rules before any distribution. No airdrop or
-  immediate unlock is promised by this draft.
+  immediate unlock is promised by this draft; the proposed unlock percentage
+  is configurable.
+- **Claim authorizations:** a configurable cumulative signing cap is seeded at
+  550,000,000 DUYS and is enforced before new claim signatures are prepared.
+  The admin dashboard separately reads the live claim-contract reserve and
+  on-chain total claimed; the cap does not automatically change when the
+  contract is funded or drained.
 
 Exact custodians, vesting start dates, cliff treatment, unlock schedules, and
 reporting cadence remain to be approved. The percentages and proposed vesting
 do not currently have on-chain enforcement.
+The configurable reporting interval is a proposal only; it does not generate
+or publish reports automatically. A zero-day interval means no cadence has
+been committed.
 
 ## 4. Off-chain reward model in the repository
 
@@ -89,22 +103,25 @@ contract parameters.
 
 The on-chain 1,000,000,000 DUYS maximum does not automatically cap rewards
 recorded by the application. The platform's `totalMined` counter and halving
-calculation are off-chain, and the claim contract only transfers tokens that
-have been deposited into it.
+calculation are off-chain, so the application enforces the configurable
+community reward cap before new rewards are credited. The claim authorization
+cap limits cumulative signatures. Neither setting checks or deposits the
+claim-contract token balance automatically.
 
 Before mainnet claims, the project must:
 
-1. Enforce a total lifetime cap on each approved allocation, especially the
-   proposed 550,000,000 DUYS community budget.
+1. Keep the configurable community reward cap at or below the configured
+   community allocation; the admin API rejects inconsistent values.
 2. Reconcile issued, pending, verified, and claimed amounts against those
    caps.
-3. Ensure reward liabilities cannot exceed the available allocation and
-   funded claim reserves.
-4. Define what happens at the cap: stop accrual, close programs, or use another
-   explicitly approved policy. The current code does not establish this
-   policy.
+3. Keep the claim authorization cap at or below the independently verified
+   funded reserve and approved budget.
+4. Reconcile signed, pending, verified, and claimed balances against caps and
+   on-chain balances.
 5. Publish funding and reconciliation procedures and test insufficient-reserve
-   behavior before enabling claims.
+   behavior before enabling claims. The dashboard's reserve reading is
+   informational; it does not reserve tokens or enforce external treasury
+   funding.
 
 ## 6. Utility and market policy
 

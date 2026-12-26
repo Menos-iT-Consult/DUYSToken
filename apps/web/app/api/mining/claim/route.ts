@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { ApiError, jsonError, readJson, requiredConfigValue, isFiniteNumber } from "@/lib/api";
 import { getSystemConfig } from "@/lib/system-config";
 import { decimalString, lockRewardLedger, lockUser } from "@/lib/transactions";
+import { assertRewardBudgetAvailable } from "@/lib/reward-budget";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 
@@ -115,6 +116,7 @@ export async function POST(request: Request) {
         throw new ApiError(503, "Mining reward is unavailable", "reward_unavailable");
       }
       const value = decimalString(amount);
+      await assertRewardBudgetAvailable(tx, [value], totals[0]?.total ?? "0");
       const log = await tx.miningLog.create({
         data: {
           userId: user.id,

@@ -4,6 +4,7 @@ import { ApiError, jsonError, readJson, requiredConfigValue, isFiniteNumber } fr
 import { getSystemConfig } from "@/lib/system-config";
 import { decimalString, lockRewardLedger, lockUser } from "@/lib/transactions";
 import { verifyWebhookSignature } from "@/lib/webhook";
+import { assertRewardBudgetAvailable } from "@/lib/reward-budget";
 
 export async function POST(request: Request) {
   try {
@@ -80,6 +81,7 @@ export async function POST(request: Request) {
         ad_boost_follow_halving: adFollowHalving
       });
       const amount = decimalString(rates.adBoostTokens);
+      await assertRewardBudgetAvailable(tx, [amount], totals[0]?.total ?? "0");
       const verification = await tx.adVerification.create({
         data: {
           userId: ownerId,

@@ -532,8 +532,10 @@ button, input { font: inherit; }
 .config-row strong, .environment-status strong { font: 600 11px "DM Mono", monospace; overflow-wrap: anywhere; }
 .config-row p { margin: 5px 0 0; color: #858899; font-size: 10px; line-height: 1.6; }
 .config-editor { display: flex; flex: 0 0 min(48%, 360px); align-items: center; gap: 8px; }
-.config-editor input, .config-editor select { width: 100%; min-width: 0; min-height: 38px; padding: 0 10px; border: 1px solid #e3e3eb; border-radius: 8px; outline: none; background: white; font-size: 11px; }
-.config-editor input:focus, .config-editor select:focus { border-color: #9c8af7; box-shadow: 0 0 0 3px #7658f51a; }
+.config-editor input, .config-editor select, .config-editor textarea { width: 100%; min-width: 0; min-height: 38px; padding: 0 10px; border: 1px solid #e3e3eb; border-radius: 8px; outline: none; background: white; font-size: 11px; }
+.config-editor textarea { resize: vertical; padding-top: 9px; font: 11px/1.6 "DM Mono", monospace; }
+.config-editor input:focus, .config-editor select:focus, .config-editor textarea:focus { border-color: #9c8af7; box-shadow: 0 0 0 3px #7658f51a; }
+.claim-reserve-address { max-width: 62%; overflow-wrap: anywhere; font: 10px/1.6 "DM Mono", monospace; }
 .environment-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; padding: 0; list-style: none; }
 .environment-status li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eeeef2; }
 .environment-status code { min-width: 0; color: #626578; font-size: 10px; overflow-wrap: anywhere; }

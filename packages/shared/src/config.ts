@@ -15,6 +15,18 @@ export const SYSTEM_CONFIG_KEYS = [
   "referrer_bonus_rate",
   "referee_signup_bonus",
   "max_referral_boost_multiplier",
+  "tokenomics_allocation_percentages",
+  "tokenomics_ecosystem_vesting_months",
+  "tokenomics_liquidity_lock_months",
+  "tokenomics_treasury_release_months",
+  "tokenomics_contributor_cliff_months",
+  "tokenomics_contributor_vesting_months",
+  "tokenomics_advisor_cliff_months",
+  "tokenomics_advisor_vesting_months",
+  "tokenomics_launch_unlock_percent",
+  "tokenomics_reporting_interval_days",
+  "community_reward_cap_duys",
+  "claim_budget_cap_duys",
   "referral_visibility_default",
   "leaderboard_top_n",
   "leaderboard_refresh_interval_minutes",
@@ -55,6 +67,18 @@ export const SYSTEM_CONFIG_VALUE_TYPES = {
   referrer_bonus_rate: "number",
   referee_signup_bonus: "number",
   max_referral_boost_multiplier: "number",
+  tokenomics_allocation_percentages: "object",
+  tokenomics_ecosystem_vesting_months: "integer",
+  tokenomics_liquidity_lock_months: "integer",
+  tokenomics_treasury_release_months: "integer",
+  tokenomics_contributor_cliff_months: "integer",
+  tokenomics_contributor_vesting_months: "integer",
+  tokenomics_advisor_cliff_months: "integer",
+  tokenomics_advisor_vesting_months: "integer",
+  tokenomics_launch_unlock_percent: "integer",
+  tokenomics_reporting_interval_days: "integer",
+  community_reward_cap_duys: "number",
+  claim_budget_cap_duys: "number",
   referral_visibility_default: "string",
   leaderboard_top_n: "integer",
   leaderboard_refresh_interval_minutes: "integer",
@@ -93,6 +117,29 @@ export const systemConfigValueSchemas = {
   referrer_bonus_rate: z.number().nonnegative(),
   referee_signup_bonus: z.number().nonnegative(),
   max_referral_boost_multiplier: z.number().positive(),
+  tokenomics_allocation_percentages: z.object({
+    community_rewards: z.number().int().min(0).max(100),
+    ecosystem_growth: z.number().int().min(0).max(100),
+    liquidity_provision: z.number().int().min(0).max(100),
+    treasury_reserve: z.number().int().min(0).max(100),
+    core_contributors: z.number().int().min(0).max(100),
+    advisors: z.number().int().min(0).max(100),
+    launch_distribution: z.number().int().min(0).max(100)
+  }).strict().refine(
+    (allocations) => Object.values(allocations).reduce((total, percentage) => total + percentage, 0) === 100,
+    "Token allocation percentages must total 100"
+  ),
+  tokenomics_ecosystem_vesting_months: z.number().int().nonnegative(),
+  tokenomics_liquidity_lock_months: z.number().int().nonnegative(),
+  tokenomics_treasury_release_months: z.number().int().nonnegative(),
+  tokenomics_contributor_cliff_months: z.number().int().nonnegative(),
+  tokenomics_contributor_vesting_months: z.number().int().nonnegative(),
+  tokenomics_advisor_cliff_months: z.number().int().nonnegative(),
+  tokenomics_advisor_vesting_months: z.number().int().nonnegative(),
+  tokenomics_launch_unlock_percent: z.number().int().min(0).max(100),
+  tokenomics_reporting_interval_days: z.number().int().nonnegative(),
+  community_reward_cap_duys: z.number().positive().max(1000000000),
+  claim_budget_cap_duys: z.number().positive().max(1000000000),
   referral_visibility_default: z.enum(["PUBLIC_HANDLE", "ANONYMOUS"]),
   leaderboard_top_n: z.number().int().positive(),
   leaderboard_refresh_interval_minutes: z.number().int().positive(),
@@ -131,6 +178,26 @@ export type SystemConfig = {
   referrer_bonus_rate: number;
   referee_signup_bonus: number;
   max_referral_boost_multiplier: number;
+  tokenomics_allocation_percentages: {
+    community_rewards: number;
+    ecosystem_growth: number;
+    liquidity_provision: number;
+    treasury_reserve: number;
+    core_contributors: number;
+    advisors: number;
+    launch_distribution: number;
+  };
+  tokenomics_ecosystem_vesting_months: number;
+  tokenomics_liquidity_lock_months: number;
+  tokenomics_treasury_release_months: number;
+  tokenomics_contributor_cliff_months: number;
+  tokenomics_contributor_vesting_months: number;
+  tokenomics_advisor_cliff_months: number;
+  tokenomics_advisor_vesting_months: number;
+  tokenomics_launch_unlock_percent: number;
+  tokenomics_reporting_interval_days: number;
+  community_reward_cap_duys: number;
+  claim_budget_cap_duys: number;
   referral_visibility_default: "PUBLIC_HANDLE" | "ANONYMOUS";
   leaderboard_top_n: number;
   leaderboard_refresh_interval_minutes: number;

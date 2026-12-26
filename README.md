@@ -102,6 +102,10 @@ OAuth client secrets stay server-side.
    npm run db:seed
    ```
 
+   Rerun the seed command after deploying runtime-setting additions. It inserts
+   newly introduced defaults while preserving values already configured in the
+   database.
+
    The mining-task migration adds administrator-managed social tasks and opens the
    KYC gate by default. Use `/admin/settings` to open or close claims and new KYC
    applications, and `/admin/tasks` to publish tasks and configure each reward.

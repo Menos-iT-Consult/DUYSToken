@@ -16,7 +16,7 @@ export default async function AdminSettingsPage() {
       <PageIntro
         eyebrow="Restricted operations"
         title="Platform settings"
-        description="Manage validated runtime settings and inspect whether required Vercel environment variables are present. Secret values are never displayed or stored here."
+        description="Manage validated runtime settings, tokenomics proposals, reward and claim budget limits, and inspect whether required Vercel environment variables are present. Secret values are never displayed or stored here."
       />
       <AdminPlatformControls />
       <AdminRuntimeConfiguration />

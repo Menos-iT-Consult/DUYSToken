@@ -8,9 +8,10 @@ import {
   readJson,
   requiredConfigValue
 } from "@/lib/api";
-import { getFreshSystemConfigValue } from "@/lib/system-config";
 import { normalizeMiningTaskUrl } from "@/lib/mining-task";
 import { lockRewardLedger, lockUser } from "@/lib/transactions";
+import { assertRewardBudgetAvailable } from "@/lib/reward-budget";
+import { getFreshSystemConfigValue } from "@/lib/system-config";
 
 export async function POST(request: Request) {
   try {
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
       }
 
       const rewardAmount = new Prisma.Decimal(task.rewardAmount);
+      await assertRewardBudgetAvailable(tx, [rewardAmount]);
       const completion = await tx.miningTaskCompletion.create({
         data: {
           taskId: task.id,

@@ -61,9 +61,9 @@ The seeded rate model halves the base rate whenever the platform-wide
 reward-rate rule, not an on-chain token emission schedule. The counter includes
 recorded platform rewards and is not currently an on-chain supply oracle.
 
-Before mainnet claims, the lifetime reward budget and the off-chain reward
-ledger must be reconciled with the token allocation and available claim
-treasury. See [Tokenomics](./tokenomics.md).
+The configurable community reward cap is enforced across new reward credits,
+but it does not replace reconciliation of the off-chain ledger, token
+allocation, and funded claim treasury. See [Tokenomics](./tokenomics.md).
 
 ### 3.3 Other reward activities
 

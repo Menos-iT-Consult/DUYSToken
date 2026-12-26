@@ -1,22 +1,55 @@
 import type { Metadata } from "next";
 import { PublicDocumentLayout } from "../../components/public-document-layout";
+import { getSystemConfig } from "../../lib/system-config";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Tokenomics",
   description: "Current DUYS token contract facts and a proposed allocation for discussion."
 };
 
-const allocations = [
-  { name: "Community rewards and engagement", share: "55%", amount: "550,000,000", purpose: "Sessions, referrals, eligible tasks, and rewarded-ad incentives" },
-  { name: "Ecosystem growth and partnerships", share: "12%", amount: "120,000,000", purpose: "Integrations, grants, community programs, and ecosystem development" },
-  { name: "Liquidity provision", share: "10%", amount: "100,000,000", purpose: "Staged liquidity support, subject to market and legal review" },
-  { name: "Treasury and contingency reserve", share: "10%", amount: "100,000,000", purpose: "Audits, infrastructure, compliance, and exceptional operating needs" },
-  { name: "Core contributors", share: "8%", amount: "80,000,000", purpose: "Contributor compensation, subject to vesting" },
-  { name: "Advisors", share: "3%", amount: "30,000,000", purpose: "Documented advisory services, subject to vesting" },
-  { name: "Launch and community distribution", share: "2%", amount: "20,000,000", purpose: "A limited launch campaign under published eligibility rules" }
-];
+const TOTAL_SUPPLY = 1_000_000_000;
 
-export default function TokenomicsPage() {
+const allocationDetails = [
+  { key: "community_rewards", name: "Community rewards and engagement", purpose: "Sessions, referrals, eligible tasks, and rewarded-ad incentives" },
+  { key: "ecosystem_growth", name: "Ecosystem growth and partnerships", purpose: "Integrations, grants, community programs, and ecosystem development" },
+  { key: "liquidity_provision", name: "Liquidity provision", purpose: "Staged liquidity support, subject to market and legal review" },
+  { key: "treasury_reserve", name: "Treasury and contingency reserve", purpose: "Audits, infrastructure, compliance, and exceptional operating needs" },
+  { key: "core_contributors", name: "Core contributors", purpose: "Contributor compensation, subject to vesting" },
+  { key: "advisors", name: "Advisors", purpose: "Documented advisory services, subject to vesting" },
+  { key: "launch_distribution", name: "Launch and community distribution", purpose: "A limited launch campaign under published eligibility rules" }
+] as const;
+
+export default async function TokenomicsPage() {
+  const config = await getSystemConfig();
+  const allocations = config.tokenomics_allocation_percentages ?? {
+    community_rewards: 55,
+    ecosystem_growth: 12,
+    liquidity_provision: 10,
+    treasury_reserve: 10,
+    core_contributors: 8,
+    advisors: 3,
+    launch_distribution: 2
+  };
+  const rows = allocationDetails.map((details) => ({
+    ...details,
+    share: allocations[details.key],
+    amount: Math.round(TOTAL_SUPPLY * allocations[details.key] / 100)
+  }));
+  const totalPercentage = rows.reduce((total, row) => total + row.share, 0);
+  const totalAmount = rows.reduce((total, row) => total + row.amount, 0);
+  const ecosystemVestingMonths = config.tokenomics_ecosystem_vesting_months ?? 48;
+  const liquidityLockMonths = config.tokenomics_liquidity_lock_months ?? 0;
+  const treasuryReleaseMonths = config.tokenomics_treasury_release_months ?? 0;
+  const contributorCliffMonths = config.tokenomics_contributor_cliff_months ?? 12;
+  const contributorVestingMonths = config.tokenomics_contributor_vesting_months ?? 36;
+  const advisorCliffMonths = config.tokenomics_advisor_cliff_months ?? 6;
+  const advisorVestingMonths = config.tokenomics_advisor_vesting_months ?? 18;
+  const launchUnlockPercent = config.tokenomics_launch_unlock_percent ?? 0;
+  const reportingIntervalDays = config.tokenomics_reporting_interval_days ?? 0;
+  const communityRewardCap = config.community_reward_cap_duys ?? 550_000_000;
+  const claimBudgetCap = config.claim_budget_cap_duys ?? 550_000_000;
+
   return (
     <PublicDocumentLayout
       active="tokenomics"
@@ -51,33 +84,37 @@ export default function TokenomicsPage() {
           <table className="public-document-table">
             <thead><tr><th>Allocation</th><th>Share</th><th>DUYS</th><th>Proposed purpose</th></tr></thead>
             <tbody>
-              {allocations.map((allocation) => (
+              {rows.map((allocation) => (
                 <tr key={allocation.name}>
                   <th scope="row">{allocation.name}</th>
-                  <td>{allocation.share}</td>
-                  <td>{allocation.amount}</td>
+                  <td>{allocation.share}%</td>
+                  <td>{allocation.amount.toLocaleString("en-US")}</td>
                   <td>{allocation.purpose}</td>
                 </tr>
               ))}
-              <tr className="public-document-total"><th scope="row">Total</th><td>100%</td><td>1,000,000,000</td><td>Proposed distribution</td></tr>
+              <tr className="public-document-total"><th scope="row">Total</th><td>{totalPercentage}%</td><td>{totalAmount.toLocaleString("en-US")}</td><td>Proposed distribution</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Percentages, recipients, custodians, eligibility, and final terms all require project approval.</p>
+        <p>Percentages, recipients, custodians, eligibility, and final terms all require project approval. Admin-configured values are proposals and do not move or lock tokens.</p>
       </section>
 
       <section>
         <h2>Proposed release controls</h2>
         <ul>
-          <li><strong>Community rewards:</strong> earned under published rules and capped at 550,000,000 DUYS by an enforceable lifetime limit.</li>
-          <li><strong>Ecosystem:</strong> milestone-based grants with public reporting; a 48-month release period is proposed.</li>
-          <li><strong>Liquidity:</strong> staged only after market, legal, and custody reviews; any lock should be independently verifiable.</li>
-          <li><strong>Treasury:</strong> multisignature custody and documented withdrawal approvals are proposed.</li>
-          <li><strong>Core contributors:</strong> proposed 12-month cliff, followed by 36 months of monthly vesting.</li>
-          <li><strong>Advisors:</strong> proposed 6-month cliff, followed by 18 months of monthly vesting tied to written agreements.</li>
-          <li><strong>Launch distribution:</strong> eligibility, exclusions, claim window, and anti-abuse rules must be published before distribution.</li>
+          <li><strong>Community rewards:</strong> earned under published rules and capped at {communityRewardCap.toLocaleString("en-US")} DUYS by an enforceable lifetime limit.</li>
+          <li><strong>Ecosystem:</strong> milestone-based grants with public reporting; a {ecosystemVestingMonths}-month release period is proposed.</li>
+          <li><strong>Liquidity:</strong> {liquidityLockMonths > 0 ? `a ${liquidityLockMonths}-month proposed lock` : "no lock term is currently configured"}; any lock should be independently verifiable.</li>
+          <li><strong>Treasury:</strong> {treasuryReleaseMonths > 0 ? `a ${treasuryReleaseMonths}-month proposed release period` : "no release schedule is currently configured"}; multisignature custody and documented withdrawal approvals are proposed.</li>
+          <li><strong>Core contributors:</strong> proposed {contributorCliffMonths}-month cliff, followed by {contributorVestingMonths} months of monthly vesting.</li>
+          <li><strong>Advisors:</strong> proposed {advisorCliffMonths}-month cliff, followed by {advisorVestingMonths} months of monthly vesting tied to written agreements.</li>
+          <li><strong>Launch distribution:</strong> {launchUnlockPercent}% proposed immediate unlock; eligibility, exclusions, claim window, and anti-abuse rules must be published before distribution.</li>
         </ul>
-        <p>Vesting and these release controls are not currently enforced on-chain.</p>
+        <p>
+          Super administrators can edit these proposal values in the
+          dashboard. They are public disclosure settings only; vesting and
+          releases are not enforced on-chain.
+        </p>
       </section>
 
       <section>
@@ -103,6 +140,10 @@ export default function TokenomicsPage() {
 
       <section className="public-document-warning">
         <h2>Supply and liability must be reconciled before claims</h2>
+        <div className="detail-list">
+          <div className="detail-row"><span>Community reward lifetime cap</span><strong>{communityRewardCap.toLocaleString("en-US")} DUYS</strong></div>
+          <div className="detail-row"><span>Cumulative signed-claim authorization cap</span><strong>{claimBudgetCap.toLocaleString("en-US")} DUYS</strong></div>
+        </div>
         <p>
           The on-chain maximum does not automatically cap rewards recorded by
           the application. Reward totals and halving are off-chain, and the
@@ -112,8 +153,25 @@ export default function TokenomicsPage() {
           Before mainnet claims, the project must enforce lifetime caps,
           reconcile pending, verified, and claimed balances to approved
           allocations, ensure liabilities fit funded reserves, and define what
-          happens when a reward budget is exhausted. The current code does not
-          establish this cap policy.
+          happens when a reward budget is exhausted. The application currently
+          enforces the configured community reward cap for new reward credits
+          and the configured claim authorization cap for new signatures.
+        </p>
+        <p>
+          The claim authorization cap limits total signatures prepared by the
+          platform. It is not a live check of the claim contract&apos;s token
+          balance; administrators must keep it at or below independently
+          verified funded reserves.
+        </p>
+      </section>
+
+      <section>
+        <h2>Reporting cadence</h2>
+        <p>
+          {reportingIntervalDays > 0
+            ? `A public treasury and reward report every ${reportingIntervalDays} days is proposed.`
+            : "No public treasury and reward reporting cadence is currently configured."}
+          {" "}This is a proposal setting, not an automated report or proof of reserves.
         </p>
       </section>
 

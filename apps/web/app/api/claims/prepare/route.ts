@@ -12,7 +12,8 @@ import {
   isFiniteNumber
 } from "@/lib/api";
 import { getFreshSystemConfigValue, getSystemConfig } from "@/lib/system-config";
-import { lockUser } from "@/lib/transactions";
+import { lockRewardLedger, lockUser } from "@/lib/transactions";
+import { assertClaimAuthorizationBudgetAvailable } from "@/lib/reward-budget";
 
 export async function POST(request: Request) {
   try {
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
     }
 
     const claim = await prisma.$transaction(async (tx) => {
+      await lockRewardLedger(tx);
       await lockUser(tx, user.id);
       const current = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
       if (requireKyc && current.kycStatus !== "APPROVED") {
@@ -67,6 +69,7 @@ export async function POST(request: Request) {
       if (amount.comparedTo(minimum) < 0 || amount.comparedTo(0) <= 0) {
         throw new ApiError(409, "Verified balance is below the claim minimum", "claim_minimum_not_met");
       }
+      await assertClaimAuthorizationBudgetAvailable(tx, amount);
       const lastClaim = await tx.claimTransaction.aggregate({
         where: { userId: user.id },
         _max: { nonce: true }
