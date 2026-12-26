@@ -22,6 +22,8 @@ export const colors = {
   muted: "#74798d",
   accent: "#2747c8",
   accentText: "#ffffff",
+  success: "#187a52",
+  successSurface: "#e6f5ee",
   danger: "#c64d56",
   info: "#60677c"
 };
@@ -134,7 +136,7 @@ export function Screen({ children }: PropsWithChildren) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
-        contentContainerStyle={{ padding: 22, paddingBottom: 104, gap: 16 }}
+        contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 104, gap: 16 }}
         keyboardShouldPersistTaps="handled"
       >
         {children}
@@ -152,9 +154,14 @@ export function Card({
       backgroundColor: colors.surface,
       borderColor: colors.border,
       borderWidth: 1,
-      borderRadius: 20,
+      borderRadius: 16,
       padding: 18,
-      gap: 10
+      gap: 10,
+      elevation: 1,
+      shadowColor: "#15182b",
+      shadowOpacity: 0.04,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 3 }
     }, style]}>
       {children}
     </View>
@@ -164,8 +171,8 @@ export function Card({
 export function Notice({ children }: PropsWithChildren) {
   return (
     <View style={{
-      backgroundColor: "#eef1fb",
-      borderColor: "#dfe4f5",
+      backgroundColor: "#f5f6fb",
+      borderColor: colors.border,
       borderWidth: 1,
       borderRadius: 14,
       padding: 14
@@ -193,8 +200,8 @@ export function Button({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 50,
-        borderRadius: 14,
+        minHeight: 48,
+        borderRadius: 12,
         alignItems: "center",
         justifyContent: "center",
         paddingHorizontal: 16,
@@ -224,7 +231,7 @@ export function Field({
       <Text style={{ fontSize: 13, fontWeight: "700", color: colors.info }}>{label}</Text>
       <TextInput
         {...props}
-        placeholderTextColor="#71877a"
+        placeholderTextColor={colors.muted}
         style={{
           color: colors.text,
           backgroundColor: colors.surface,
@@ -254,7 +261,7 @@ export function PasswordField({
         <TextInput
           {...props}
           secureTextEntry={!visible}
-          placeholderTextColor="#71877a"
+          placeholderTextColor={colors.muted}
           style={{
             color: colors.text,
             backgroundColor: colors.surface,
@@ -343,7 +350,7 @@ export function SelectField({
               value={query}
               onChangeText={setQuery}
               placeholder="Search countries"
-              placeholderTextColor="#71877a"
+              placeholderTextColor={colors.muted}
               autoCapitalize="words"
               accessibilityLabel="Search countries"
               style={{
@@ -405,7 +412,6 @@ export function Metric({ label, value }: { label: string; value: string }) {
 export function PageHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <View style={{ gap: 6, marginBottom: 2 }}>
-      <Text variant="eyebrow">DUYS COMMUNITY</Text>
       <Text variant="title">{title}</Text>
       <Text variant="body">{subtitle}</Text>
     </View>
@@ -428,7 +434,16 @@ export function VerifiedBadge({ size = 16 }: { size?: number }) {
         justifyContent: "center"
       }}
     >
-      <Text style={{ color: "#fff", fontSize: Math.max(8, size * 0.6), lineHeight: size, fontWeight: "900" }}>V</Text>
+      <View
+        style={{
+          width: size * 0.46,
+          height: size * 0.26,
+          borderLeftWidth: Math.max(1.5, size * 0.11),
+          borderBottomWidth: Math.max(1.5, size * 0.11),
+          borderColor: "#fff",
+          transform: [{ rotate: "-45deg" }, { translateY: -size * 0.04 }]
+        }}
+      />
     </View>
   );
 }

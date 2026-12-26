@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Image, Linking, View } from "react-native";
 import { router } from "expo-router";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Field, Notice, PageHeader, Screen, Text, VerifiedBadge } from "../../components/ui";
+import { Button, Card, Field, PageHeader, Screen, Text, VerifiedBadge, colors } from "../../components/ui";
 
 const webUrl = process.env.EXPO_PUBLIC_WEB_URL;
 
@@ -100,9 +100,7 @@ export default function ProfileScreen() {
       <Card>
         <Text variant="eyebrow">IDENTITY VERIFICATION</Text>
         <Text variant="title">Status: {display(data, "kycStatus")}</Text>
-        <Text variant="body">
-          Submit your ID and selfie through the private DUYS web portal. Automated screening is optional and a human reviewer makes every final decision.
-        </Text>
+        <Text variant="body">Submit your documents through the secure DUYS web portal.</Text>
         <Button label="Open secure KYC portal" onPress={() => void openPortal("/kyc")} disabled={!webUrl} />
       </Card>
       <Card>
@@ -126,10 +124,7 @@ export default function ProfileScreen() {
         <Text>Wallet · {display(data, "walletAddress")}</Text>
         <Button label="Open claims" kind="secondary" onPress={() => void openPortal("/claim")} disabled={!webUrl} />
       </Card>
-      <Notice>
-        Evidence is stored privately and removed according to the platform's configured retention policy. You can decline biometric screening and request manual review.
-      </Notice>
-      {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       <Button label={loading ? "Loading profile..." : "Refresh profile"} kind="secondary" onPress={() => void refresh()} disabled={loading} />
       <Button label="Sign out" kind="secondary" onPress={() => void signOut()} />
     </Screen>

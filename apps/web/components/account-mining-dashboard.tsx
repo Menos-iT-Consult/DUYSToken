@@ -158,8 +158,6 @@ export function AccountMiningDashboard(props: Props) {
     session?.active && session.sessionStartedAt
       ? balance + Number(session.ratePerHour) * Math.max(0, liveNow - new Date(session.sessionStartedAt).getTime()) / 3600000
       : balance;
-  const active = session?.active === true;
-  const ready = session?.availableToClaim === true;
   const profileName = props.username
     ? `@${props.username.replace(/^@/, "")}`
     : props.displayName || "DUYS member";
@@ -261,32 +259,12 @@ export function AccountMiningDashboard(props: Props) {
         </div>
       </section>
 
-      <section className="reference-network">
-        <span className="reference-network-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" focusable="false">
-            <path d="m24 1 3.5 15 10-11-6 14 15-4-14 8 14 7-15-3 3 15-8-14-8 14 3-15-15 3 14-7-14-8 15 4-6-14 10 11z" />
-          </svg>
-        </span>
-        <div><strong>DUYS Network</strong><small>Community rewards · tracked server-side</small></div>
-      </section>
-
       <section className="reference-overview">
-        <h2>Overview</h2>
-        <div className="reference-overview-grid" role="region" aria-label="Scrollable overview cards">
+        <h2>Your progress</h2>
+        <div className="reference-overview-grid">
           <article>
-            <div className="reference-card-heading"><span>Ambassador</span><b>{props.kycStatus === "APPROVED" ? "Verified" : "Member"}</b></div>
+            <div className="reference-card-heading"><span>Your community</span><b>{props.kycStatus === "APPROVED" ? "Verified" : "Member"}</b></div>
             <div className="reference-card-stats"><p><small>Referrals</small><strong>{referralCount}</strong></p><p><small>Global rank</small><strong>{globalRank ? `#${globalRank}` : "-"}</strong></p></div>
-            <p className="reference-card-note">Build your DUYS community together.</p>
-          </article>
-          <article>
-            <div className="reference-card-heading"><span>Referrals</span></div>
-            <p><small>Team users</small><strong>{referralCount.toLocaleString()}</strong></p>
-            <small>View your team activity</small>
-          </article>
-          <article>
-            <div className="reference-card-heading"><span>Mining</span><b>{active ? "Live" : ready ? "Ready" : "Inactive"}</b></div>
-            <p><small>Sessions claimed</small><strong>{(session?.sessionClaims ?? 0).toLocaleString()}</strong></p>
-            <small>Server-tracked activity</small>
           </article>
         </div>
       </section>

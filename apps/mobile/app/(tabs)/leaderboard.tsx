@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Image, View } from "react-native";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, PageHeader, Screen, Text, VerifiedBadge } from "../../components/ui";
+import { Button, Card, PageHeader, Screen, Text, VerifiedBadge, colors } from "../../components/ui";
 
 function records(value: unknown): ApiRecord[] {
   return Array.isArray(value)
@@ -42,10 +42,6 @@ export default function LeaderboardScreen() {
   return (
     <Screen>
       <PageHeader title="Leaderboard" subtitle="See how the community is progressing." />
-      <Card>
-        <Text variant="eyebrow">COMMUNITY RANKING</Text>
-        <Text variant="caption">Rankings and reward totals are provided by the server and may refresh periodically.</Text>
-      </Card>
       <Card style={{ backgroundColor: "#182a82", borderColor: "#2d48a5", flexDirection: "row", justifyContent: "space-between" }}>
         <View>
           <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>GLOBAL MINED</Text>
@@ -58,7 +54,7 @@ export default function LeaderboardScreen() {
       </Card>
       {entries.length ? entries.map((entry, index) => (
         <Card key={`${field(entry, ["id", "userId", "displayName"])}-${index}`} style={{ flexDirection: "row", alignItems: "center" }}>
-          <Text style={{ width: 38, fontSize: 20, fontWeight: "800", color: "#b9f568" }}>#{field(entry, ["rank"]) === "—" ? index + 1 : field(entry, ["rank"])}</Text>
+          <Text style={{ width: 38, fontSize: 20, fontWeight: "800", color: colors.accent }}>#{field(entry, ["rank"]) === "—" ? index + 1 : field(entry, ["rank"])}</Text>
           {typeof entry.profilePhotoUrl === "string" ? (
             <Image
               source={{ uri: `${(process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}${entry.profilePhotoUrl}` }}
@@ -110,7 +106,7 @@ export default function LeaderboardScreen() {
           ))}
         </Card>
       ) : null}
-      {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       <Button label={loading ? "Refreshing..." : "Refresh rankings"} kind="secondary" onPress={() => void refresh()} disabled={loading} />
     </Screen>
   );

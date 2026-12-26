@@ -35,7 +35,6 @@ export default function StatsScreen() {
   const users = records(leaderboard?.individuals);
   const growth = records(leaderboard?.userGrowth);
   const maxGrowth = Math.max(1, ...growth.map((entry) => typeof entry.users === "number" ? entry.users : 0));
-  const [viewMode, setViewMode] = useState<"users" | "coins">("users");
 
   return (
     <Screen>
@@ -52,22 +51,14 @@ export default function StatsScreen() {
           <Text style={{ color: "#fff", fontSize: 28, fontWeight: "900" }}>{String(leaderboard?.activeUsers ?? session?.activeMiners ?? 0)}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>TOTAL COINS</Text>
+          <Text variant="eyebrow" style={{ color: "#b9c6ff" }}>DUYS TRACKED</Text>
           <Text style={{ color: "#fff", fontSize: 22, fontWeight: "900" }}>{typeof leaderboard?.globalMined === "string" ? leaderboard.globalMined : "0"} DUYS</Text>
         </View>
       </View>
 
       <View style={{ backgroundColor: "#fff", borderRadius: 24, padding: 18, borderWidth: 1, borderColor: colors.border, marginTop: 4 }}>
-        <View style={{ height: 48, borderRadius: 24, backgroundColor: "#eef1f8", flexDirection: "row", padding: 4, marginBottom: 18 }}>
-          <Pressable onPress={() => setViewMode("users")} style={{ flex: 1, borderRadius: 20, backgroundColor: viewMode === "users" ? "#15182b" : "transparent", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: viewMode === "users" ? "#fff" : "#74798d", fontWeight: "800" }}>Total users</Text>
-          </Pressable>
-          <Pressable onPress={() => setViewMode("coins")} style={{ flex: 1, borderRadius: 20, backgroundColor: viewMode === "coins" ? "#15182b" : "transparent", alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: viewMode === "coins" ? "#fff" : "#74798d", fontWeight: "800" }}>Total coins</Text>
-          </Pressable>
-        </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 14 }}>
-          <Text variant="title" style={{ fontSize: 18 }}>{viewMode === "users" ? "USER GROWTH" : "COIN GROWTH"}</Text>
+          <Text variant="title" style={{ fontSize: 18 }}>NEW MEMBERS</Text>
           <Text variant="caption">7 days</Text>
         </View>
         <View style={{ height: 190, flexDirection: "row", alignItems: "flex-end", gap: 7 }}>
@@ -87,7 +78,7 @@ export default function StatsScreen() {
       <View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
           <Text variant="title">Top users</Text>
-          <Pressable onPress={() => void refresh()}><Text style={{ color: "#2747c8", fontWeight: "800" }}>{loading ? "Refreshing" : "see all"}</Text></Pressable>
+          <Pressable onPress={() => void refresh()}><Text style={{ color: colors.accent, fontWeight: "800" }}>{loading ? "Refreshing" : "Refresh"}</Text></Pressable>
         </View>
         {users.map((entry, index) => (
           <View key={typeof entry.id === "string" ? entry.id : `top-${index}`} style={{ flexDirection: "row", alignItems: "center", marginBottom: 10, minHeight: 58 }}>
@@ -104,7 +95,7 @@ export default function StatsScreen() {
           </View>
         ))}
       </View>
-      {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
     </Screen>
   );
 }

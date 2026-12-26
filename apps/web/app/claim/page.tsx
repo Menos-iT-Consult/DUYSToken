@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro, Panel, RewardsDisclosure, SiteIcon } from "../../components/page-ui";
+import { PageIntro, Panel, SiteIcon } from "../../components/page-ui";
 import { getFreshSystemConfigValue, getSystemConfig } from "../../lib/system-config";
 import { requirePageUser } from "../../lib/page-auth";
 
@@ -23,7 +23,7 @@ export default async function ClaimPage() {
 
   return (
     <div className="page-stack">
-      <PageIntro eyebrow="Claim center" title="Know where you stand." description="Claim availability and eligibility are evaluated by the server. Review current platform requirements here; personal readiness is shown only in an authenticated account." />
+      <PageIntro eyebrow="Claim center" title="Claim requirements" description="Check the current requirements before preparing a claim." />
       <div className={`claim-state ${claimsEnabled ? "claim-state-ready" : ""}`}>
         <span className="claim-state-icon"><SiteIcon name={claimsEnabled ? "claims" : "warning"} /></span>
         <div><span className="eyebrow">On-chain claim window</span><h2>{claimsEnabled ? "Claims are enabled by configuration" : claimEnabledValue === false ? "Claims are not currently available" : "Claim status is not available"}</h2><p>{claimsEnabled ? "Enabling claims does not confirm that an individual account is eligible. Sign in to check the server-verified status." : "This companion view will reflect the server setting when it is available. It cannot activate or submit a claim."}</p></div>
@@ -46,7 +46,6 @@ export default async function ClaimPage() {
         </Panel>
       </div>
       <div className="notice-card"><span className="notice-icon"><SiteIcon name="warning" /></span><p><strong>Claim safety.</strong> Never share wallet seed phrases, private keys or signatures with anyone. Claims, if available, are submitted through an official authenticated flow only.</p></div>
-      <RewardsDisclosure />
     </div>
   );
 }

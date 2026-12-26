@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Share } from "react-native";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Notice, PageHeader, Screen, Text } from "../../components/ui";
+import { Button, Card, Notice, PageHeader, Screen, Text, colors } from "../../components/ui";
 
 function value(data: ApiRecord | null, key: string) {
   const item = data?.[key];
@@ -56,15 +56,15 @@ export default function ReferralsScreen() {
       <PageHeader title="Invite your people" subtitle="Grow the DUYS community together." />
       <Card>
         <Text variant="eyebrow">YOUR REFERRAL CODE</Text>
-        <Text style={{ fontSize: 29, fontWeight: "900", letterSpacing: 2, color: "#b9f568" }}>
+        <Text style={{ fontSize: 29, fontWeight: "900", letterSpacing: 2, color: colors.accent }}>
           {value(data, "referralCode")}
         </Text>
         <Text variant="body">
-          Share your code with someone joining DUYS. Referral eligibility and any bonuses are confirmed by the server.
+          Share this code to attribute eligible sign-ups.
         </Text>
         <Button label="Share referral link" onPress={() => void shareReferral()} />
       </Card>
-      <Notice>Referral rewards are subject to server validation. Self-referrals and duplicate accounts are not eligible.</Notice>
+      <Notice>Self-referrals and duplicate accounts are not eligible.</Notice>
       <Card>
         <Text variant="eyebrow">YOUR COMMUNITY</Text>
         <Text>Joined through you · {referrals.length}</Text>
@@ -79,7 +79,7 @@ export default function ReferralsScreen() {
           </Text>
         </Card>
       ))}
-      {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       <Button label={loading ? "Loading..." : "Refresh referrals"} kind="secondary" onPress={() => void refresh()} disabled={loading} />
     </Screen>
   );

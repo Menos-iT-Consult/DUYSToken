@@ -21,7 +21,7 @@ export function PublicDocumentLayout({
 }) {
   return (
     <div className="page-stack public-document-page">
-      <PageIntro eyebrow="DUYS project documents · Discussion draft v0.1" title={title} description={description} />
+      <PageIntro eyebrow="Project document" title={title} description={description} />
       <nav className="public-document-nav" aria-label="Project documents">
         {documents.map((document) => (
           <Link
@@ -34,9 +34,8 @@ export function PublicDocumentLayout({
         ))}
       </nav>
       <aside className="public-document-notice">
-        <strong>Discussion draft:</strong> proposed allocations, milestones, and
-        release terms are not approved commitments. These pages describe the
-        current project draft, not an offer or guarantee of token value.
+        <strong>Draft only:</strong> proposals are not approved commitments or
+        a guarantee of token value.
       </aside>
       <article className="public-document-body">{children}</article>
     </div>

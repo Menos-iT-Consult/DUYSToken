@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DeviceEventEmitter, View } from "react-native";
 import { formatMiningRate, MINING_RESTART_AFTER_HOURS } from "@duys/shared";
 import { api, ApiRecord } from "../../lib/api";
-import { Card, Screen, Text } from "../../components/ui";
+import { Card, Screen, Text, colors } from "../../components/ui";
 
 export default function MineScreen() {
   const [data, setData] = useState<ApiRecord | null>(null);
@@ -97,7 +97,7 @@ export default function MineScreen() {
         </View>
         <Text variant="caption">Epoch · {String(data?.epoch ?? 0)}</Text>
       </Card>
-      {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
     </Screen>
   );
 }

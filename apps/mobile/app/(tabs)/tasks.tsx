@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Linking } from "react-native";
 import { api, ApiRecord } from "../../lib/api";
-import { Button, Card, Field, Notice, PageHeader, Screen, Text } from "../../components/ui";
+import { Button, Card, Field, Notice, PageHeader, Screen, Text, colors } from "../../components/ui";
 
 type MiningTask = {
   id: string;
@@ -93,18 +93,18 @@ export default function TasksScreen() {
 
   return (
     <Screen>
-      <PageHeader title="Community tasks" subtitle="Complete a task, then submit its exact administrator reference link." />
+      <PageHeader title="Community tasks" subtitle="Complete a task and submit its exact reference link." />
       <Notice>
-        The server checks that your submitted link matches the task reference and prevents duplicate rewards. Link matching does not independently verify the social action.
+        Link matching does not independently verify the social action.
       </Notice>
       {tasks.map((task) => (
         <Card key={task.id}>
           <Text variant="eyebrow">{task.type.replaceAll("_", " ")}</Text>
           <Text variant="title">{task.title}</Text>
           <Text variant="body">{task.description}</Text>
-          <Text style={{ color: "#b9f568", fontWeight: "800" }}>Reward · {task.rewardAmount} DUYS</Text>
+          <Text style={{ color: colors.accent, fontWeight: "800" }}>Reward · {task.rewardAmount} DUYS</Text>
           {task.completed ? (
-            <Text style={{ color: "#b9f568", fontWeight: "700" }}>Completed</Text>
+            <Text style={{ color: colors.success, fontWeight: "700" }}>Completed</Text>
           ) : (
             <>
               <Button label="Open task reference" kind="secondary" onPress={() => void openReference(task.referenceUrl)} />
@@ -128,8 +128,8 @@ export default function TasksScreen() {
       {!loading && tasks.length === 0 && (
         <Card><Text variant="title">No open tasks</Text><Text variant="body">New community tasks will appear here when available.</Text></Card>
       )}
-      {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
-      {notice ? <Text style={{ color: "#b9f568" }}>{notice}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
+      {notice ? <Text style={{ color: colors.success }}>{notice}</Text> : null}
       <Button label={loading ? "Loading tasks..." : "Refresh tasks"} kind="secondary" onPress={() => void refresh()} disabled={loading || busy !== null} />
     </Screen>
   );

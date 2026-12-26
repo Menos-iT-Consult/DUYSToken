@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { formatMiningRate, getTimeBasedGreeting } from "@duys/shared";
 import { api, ApiRecord } from "../../lib/api";
-import { AppIcon, Button, Screen, Text, VerifiedBadge } from "../../components/ui";
+import { AppIcon, Button, Screen, Text, VerifiedBadge, colors } from "../../components/ui";
 
 function display(value: unknown, fallback: string) {
   if (typeof value === "number") return value.toLocaleString();
@@ -212,43 +212,24 @@ export default function DashboardScreen() {
       </View>
 
       <View style={{ gap: 9 }}>
-        <Text variant="title" style={{ fontSize: 21, textTransform: "uppercase" }}>Overview</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 14, paddingRight: 22 }}
-        >
-          <View style={{ width: 278, minHeight: 156, padding: 18, borderRadius: 24, backgroundColor: "#171079", overflow: "hidden" }}>
+        <Text variant="title" style={{ fontSize: 21 }}>Your progress</Text>
+        <View style={{ minHeight: 156, padding: 18, borderRadius: 22, backgroundColor: "#171079", overflow: "hidden" }}>
             <View style={{ position: "absolute", right: 14, top: 13, width: 150, height: 150, borderRadius: 80, borderWidth: 1, borderColor: "#ffffff12" }} />
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <Text variant="eyebrow" style={{ color: "#fff", fontSize: 13, letterSpacing: 0 }}>AMBASSADOR</Text>
+              <Text variant="eyebrow" style={{ color: "#fff", fontSize: 13, letterSpacing: 0 }}>YOUR COMMUNITY</Text>
               <Text variant="caption" style={{ color: "#fff", fontWeight: "800" }}>{profile?.kycStatus === "APPROVED" ? "VERIFIED" : "MEMBER"}</Text>
             </View>
             <View style={{ flexDirection: "row", gap: 20, marginTop: 22 }}>
               <View style={{ flex: 1 }}>
-                <Text variant="caption" style={{ color: "#a9a7d5", fontSize: 10 }}>REFERRALS</Text>
+                <Text variant="caption" style={{ color: "#c7c5e6", fontSize: 10 }}>REFERRALS</Text>
                 <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900" }}>{team.length.toLocaleString()}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text variant="caption" style={{ color: "#a9a7d5", fontSize: 10 }}>GLOBAL RANK</Text>
-                <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900" }}>{globalRank ? `#${String(globalRank)}` : "-"}</Text>
+                <Text variant="caption" style={{ color: "#c7c5e6", fontSize: 10 }}>GLOBAL RANK</Text>
+                <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900" }}>{globalRank ? `#${String(globalRank)}` : "—"}</Text>
               </View>
             </View>
-            <Text variant="caption" style={{ color: "#e1dfff", fontSize: 10, marginTop: 12 }}>Build your DUYS community together.</Text>
-          </View>
-          <View style={{ width: 218, minHeight: 156, padding: 18, borderRadius: 24, backgroundColor: "#171079" }}>
-            <Text variant="eyebrow" style={{ color: "#fff", letterSpacing: 0 }}>REFERRALS</Text>
-            <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900", marginTop: 18 }}>{team.length.toLocaleString()}</Text>
-            <Text variant="caption" style={{ color: "#d8e0ff" }}>Team users</Text>
-            <Text variant="caption" style={{ color: "#d8e0ff", marginTop: 6 }}>View team activity</Text>
-          </View>
-          <View style={{ width: 218, minHeight: 156, padding: 18, borderRadius: 24, backgroundColor: "#171079" }}>
-            <Text variant="eyebrow" style={{ color: "#fff", letterSpacing: 0 }}>MINING</Text>
-            <Text style={{ color: "#fff", fontSize: 29, fontWeight: "900", marginTop: 18 }}>{display(data?.sessionClaims, "0")}</Text>
-            <Text variant="caption" style={{ color: "#d8e0ff" }}>Sessions claimed</Text>
-            <Text variant="caption" style={{ color: "#d8e0ff", marginTop: 6 }}>{active ? "Live session" : "Server-tracked"}</Text>
-          </View>
-        </ScrollView>
+        </View>
       </View>
 
       <Pressable onPress={() => router.push("/(tabs)/team")} style={{ backgroundColor: "#2915e6", borderRadius: 20, padding: 16, flexDirection: "row", alignItems: "center", gap: 14, overflow: "hidden" }}>
@@ -293,7 +274,7 @@ export default function DashboardScreen() {
           </Pressable>
         )}
       </View>
-      {error ? <Text style={{ color: "#ff9b91" }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       <Button label="Refresh account" kind="secondary" onPress={() => void refresh()} />
     </Screen>
   );

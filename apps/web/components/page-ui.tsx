@@ -47,7 +47,6 @@ export function SiteIcon({ name }: { name: SiteIconName }) {
     </svg>
   );
 }
-
 export function PageIntro({
   eyebrow,
   title,
@@ -108,14 +107,5 @@ export function EmptyState({
       <p>{description}</p>
       {action}
     </div>
-  );
-}
-
-export function RewardsDisclosure() {
-  return (
-    <aside className="disclosure">
-      <span className="disclosure-mark"><SiteIcon name="info" /></span>
-      <p><strong>Rewards disclosure.</strong> Rewards are calculated and verified server-side under current system settings and eligibility checks. This experience does not perform on-device mining. A displayed balance is not a guarantee of value or payout; availability and claim requirements can change.</p>
-    </aside>
   );
 }

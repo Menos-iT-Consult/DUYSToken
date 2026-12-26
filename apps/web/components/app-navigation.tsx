@@ -256,7 +256,13 @@ export function AppNavigation({
             <Link
               key={item.href}
               href={item.href}
-              className={item.label === "Mine" && mineRestartEligible ? "mine-restart-ready" : ""}
+              className={[
+                item.label !== "Mine" && (pathname === item.href || pathname.startsWith(`${item.href}/`))
+                  ? "active"
+                  : "",
+                item.label === "Mine" && mineRestartEligible ? "mine-restart-ready" : ""
+              ].filter(Boolean).join(" ")}
+              aria-current={item.label !== "Mine" && pathname === item.href ? "page" : undefined}
               aria-disabled={item.label === "Mine" && mineBusy}
               onClick={(event) => {
                 if (item.label !== "Mine") return;

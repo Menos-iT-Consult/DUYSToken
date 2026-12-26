@@ -66,7 +66,7 @@ export function LeaderboardBoard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [metric, setMetric] = useState(initialMetric);
-  const [viewMode, setViewMode] = useState<"users" | "coins">("users");
+  const [viewMode, setViewMode] = useState<"members" | "countries">("members");
 
   async function load() {
     setLoading(true);
@@ -108,16 +108,16 @@ export function LeaderboardBoard({
           <strong>{data?.activeUsers ?? 0}</strong>
         </div>
         <div>
-          <span>Total coins</span>
+          <span>Rewards tracked</span>
           <strong>{formatNumber(data?.globalMined ?? "0")} DUYS</strong>
         </div>
       </section>
       <section className="stats-white-panel">
         <div className="stats-mode-switch" aria-label="Stats view">
-          <button type="button" className={viewMode === "users" ? "active" : ""} onClick={() => setViewMode("users")}>Total users</button>
-          <button type="button" className={viewMode === "coins" ? "active" : ""} onClick={() => setViewMode("coins")}>Total coins</button>
+          <button type="button" className={viewMode === "members" ? "active" : ""} onClick={() => setViewMode("members")}>Members</button>
+          <button type="button" className={viewMode === "countries" ? "active" : ""} onClick={() => setViewMode("countries")}>Countries</button>
         </div>
-        <div className="stats-growth-heading"><h2>{viewMode === "users" ? "USER GROWTH" : "COIN GROWTH"}</h2><span>7 days</span></div>
+        <div className="stats-growth-heading"><h2>NEW MEMBERS</h2><span>7 days</span></div>
         {data?.userGrowth?.length && (
           <div className="growth-chart">
             {data.userGrowth.map((entry) => {
@@ -134,9 +134,9 @@ export function LeaderboardBoard({
         )}
       </section>
 
-      {viewMode === "users" ? (
+      {viewMode === "members" ? (
         <section className="stats-top-users">
-          <div className="stats-top-heading"><h2>TOP USERS</h2><button type="button" onClick={() => void load()}>see all</button></div>
+          <div className="stats-top-heading"><h2>TOP MEMBERS</h2><button type="button" onClick={() => void load()}>Refresh</button></div>
           {data?.individuals.length ? (
             <div className="stats-user-list">
               {data.individuals.map((entry) => (

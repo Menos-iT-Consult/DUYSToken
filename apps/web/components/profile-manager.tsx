@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ChangeEvent } from "react";
 import { dispatchToast } from "./toast";
-import { PageIntro, Panel, RewardsDisclosure } from "./page-ui";
+import { PageIntro, Panel } from "./page-ui";
 import { VerifiedBadge } from "./verified-badge";
 
 type Profile = {
@@ -195,7 +195,6 @@ export function ProfileManager({
           </form>
         </Panel>
       </div>
-      <RewardsDisclosure />
     </div>
   );
 }

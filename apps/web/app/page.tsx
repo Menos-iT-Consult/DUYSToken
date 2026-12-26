@@ -26,7 +26,6 @@ export default async function HomePage() {
             <Link className="button button-primary" href="/dashboard">Open dashboard</Link>
             <Link className="button button-secondary" href="/leaderboards">Explore community</Link>
           </div>
-          <p className="hero-footnote">No on-device mining. Sessions and rewards are tracked and verified server-side.</p>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="orbit orbit-one" />
@@ -41,7 +40,7 @@ export default async function HomePage() {
       <section className="section-block" id="how-it-works">
         <div className="section-heading">
           <div><span className="eyebrow">How DUYS works</span><h2>Community activity, recorded by the service.</h2></div>
-          <p>DUYS rewards and account status are handled by the service, with eligibility checked on the server.</p>
+          <p>Track eligible rewards, referrals, and account status in one place.</p>
         </div>
         <div className="feature-grid">
           <article className="feature-card">
